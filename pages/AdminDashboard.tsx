@@ -26,7 +26,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Modal State
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: string; type: 'project' | 'certificate' | 'experience' | 'message' }>({
     isOpen: false,
     id: '',
@@ -59,7 +58,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    setActiveTab('home');
+    window.location.hash = '#/home';
   };
 
   const confirmDeletion = async () => {
@@ -90,7 +89,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
       <ConfirmationModal
         isOpen={deleteModal.isOpen}
         title="Confirmar Exclusão"
-        message={`Tem certeza que deseja excluir este ${deleteModal.type === 'project' ? 'projeto' : deleteModal.type === 'certificate' ? 'certificado' : 'item'}? Esta ação não pode ser desfeita.`}
+        message={`Tem certeza que deseja excluir este item?`}
         onConfirm={confirmDeletion}
         onCancel={() => setDeleteModal({ ...deleteModal, isOpen: false })}
       />
@@ -136,7 +135,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
           </nav>
         </div>
         <div className="p-6 border-t border-slate-100 dark:border-slate-800 space-y-2">
-          <button onClick={() => setActiveTab('home')} className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm font-bold transition-all">
+          <button onClick={() => window.location.hash = '#/home'} className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm font-bold transition-all">
             <HomeIcon size={18} /> Ver Site
           </button>
           <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl text-sm font-bold transition-all">
@@ -177,9 +176,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
                     )) : (
                       <p className="text-slate-400 text-sm">Nenhuma mensagem recebida.</p>
                     )}
-                    {msgs.length > 0 && (
-                      <button onClick={() => setActiveMenu('messages')} className="text-blue-600 dark:text-blue-400 font-bold text-sm hover:underline">Ver todas as mensagens</button>
-                    )}
                   </div>
                 </div>
               </div>
@@ -197,18 +193,223 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   );
 };
 
-// Tooltip/Label Helper Component
-const LabelWithInfo = ({ label, info }: { label: string, info: string }) => (
-  <div className="flex items-center gap-2 mb-1.5 ml-1">
-    <label className="text-sm font-bold text-slate-700 dark:text-slate-300">{label}</label>
-    <div className="group relative">
-      <Info size={14} className="text-slate-400 cursor-help" />
-      <div className="absolute left-full ml-2 bottom-0 w-48 p-2 bg-slate-900 text-white text-[10px] rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20">
-        {info}
-      </div>
+// Sub-componentes do Dashboard
+
+const inputBaseClass = "w-full p-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none transition-all";
+
+/**
+ * Componente para gerenciamento de projetos
+ */
+const ProjectsManagement = ({ projects, onDelete }: { projects: Project[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => (
+  <div className="animate-fadeIn">
+    <div className="flex justify-between items-center mb-6">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Meus Projetos</h3>
+      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+        <Plus size={18} /> Novo Projeto
+      </button>
+    </div>
+    <div className="grid gap-4">
+      {projects.map(p => (
+        <div key={p.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+              {p.image_url ? <img src={p.image_url} className="w-full h-full object-cover rounded-xl" alt="" /> : <ImageIcon size={20} />}
+            </div>
+            <div>
+              <p className="font-bold text-slate-900 dark:text-white">{p.title}</p>
+              <p className="text-xs text-slate-500 flex items-center gap-1">
+                <Globe size={12} /> {p.live_url ? 'Público' : 'Privado'} • {p.views_count || 0} views
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={18} /></button>
+            <button onClick={() => onDelete(p.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors"><Trash2 size={18} /></button>
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 );
+
+/**
+ * Componente para gerenciamento de certificados
+ */
+const CertificatesManagement = ({ certs, onDelete }: { certs: Certificate[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => (
+  <div className="animate-fadeIn">
+    <div className="flex justify-between items-center mb-6">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Certificações</h3>
+      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+        <Plus size={18} /> Adicionar
+      </button>
+    </div>
+    <div className="grid gap-4">
+      {certs.map(c => (
+        <div key={c.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-xl">
+              <Award size={20} />
+            </div>
+            <div>
+              <p className="font-bold text-slate-900 dark:text-white">{c.name}</p>
+              <p className="text-xs text-slate-500">{c.institution} • {c.year}</p>
+            </div>
+          </div>
+          <button onClick={() => onDelete(c.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={18} /></button>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/**
+ * Componente para gerenciamento de mensagens
+ */
+const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => {
+  const handleToggleRead = async (id: string, currentRead: boolean) => {
+    if (!currentRead) {
+      await db.markMessageAsRead(id);
+      await refresh();
+    }
+  };
+
+  return (
+    <div className="animate-fadeIn">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Mensagens Recebidas</h3>
+      <div className="space-y-4">
+        {msgs.map(m => (
+          <div key={m.id} className={`p-6 rounded-3xl border transition-all ${m.read ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800' : 'bg-blue-50/30 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30 ring-1 ring-blue-100 dark:ring-blue-900/20'}`}>
+            <div className="flex justify-between items-start mb-4">
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-xl ${m.read ? 'bg-slate-100 text-slate-400' : 'bg-blue-100 text-blue-600'}`}>
+                  <Mail size={18} />
+                </div>
+                <div>
+                  <p className="font-bold text-slate-900 dark:text-white">{m.name}</p>
+                  <p className="text-xs text-slate-500">{m.email}</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                {!m.read && <button onClick={() => handleToggleRead(m.id, m.read)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"><Check size={18} /></button>}
+                <button onClick={() => onDelete(m.id)} className="p-2 text-slate-400 hover:text-red-600 rounded-lg transition-colors"><Trash2 size={18} /></button>
+              </div>
+            </div>
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">{m.subject}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{m.content}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Componente para gerenciamento de experiências
+ */
+const ExperiencesManager = ({ exps, onDelete }: { exps: Experience[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => (
+  <div className="animate-fadeIn">
+     <div className="flex justify-between items-center mb-6">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Experiência Profissional/Acadêmica</h3>
+      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+        <Plus size={18} /> Adicionar
+      </button>
+    </div>
+    <div className="grid gap-4">
+      {exps.map(e => (
+        <div key={e.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+          <div className="flex items-center gap-4">
+            <div className={`p-3 rounded-xl ${e.type === 'trabalho' ? 'bg-blue-50 text-blue-600' : 'bg-green-50 text-green-600'}`}>
+              <Briefcase size={20} />
+            </div>
+            <div>
+              <p className="font-bold text-slate-900 dark:text-white">{e.title}</p>
+              <p className="text-xs text-slate-500">{e.company} • {e.start_date} - {e.end_date || 'Atual'}</p>
+            </div>
+          </div>
+          <button onClick={() => onDelete(e.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={18} /></button>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/**
+ * Componente para gerenciamento de perfil
+ */
+const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | null, userId: string, refresh: () => Promise<void> }) => {
+  const [formData, setFormData] = useState<Partial<Profile>>({});
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => { if (profile) setFormData(profile); }, [profile]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await db.updateProfile(userId, formData);
+      await refresh();
+      alert('Perfil atualizado com sucesso!');
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-8 pb-12">
+      <div className="flex justify-between items-center mb-6">
+        <h3 className="text-xl font-bold text-slate-900 dark:text-white">Configurações do Perfil</h3>
+        <button type="submit" disabled={loading} className="px-6 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 disabled:opacity-50 shadow-lg shadow-blue-100 dark:shadow-none">
+          {loading ? 'Salvando...' : 'Salvar Alterações'}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+         <div className="space-y-2">
+            <LabelWithInfo label="Nome Completo" info="Como seu nome aparecerá no site" />
+            <input className={inputBaseClass} value={formData.full_name || ''} onChange={e => setFormData({...formData, full_name: e.target.value})} />
+         </div>
+         <div className="space-y-2">
+            <LabelWithInfo label="Email de Contato" info="Email visível para visitantes" />
+            <input className={inputBaseClass} value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
+         </div>
+         <div className="space-y-2">
+            <LabelWithInfo label="Curso" info="Seu curso de graduação" />
+            <input className={inputBaseClass} value={formData.course || ''} onChange={e => setFormData({...formData, course: e.target.value})} />
+         </div>
+         <div className="space-y-2">
+            <LabelWithInfo label="Período" info="Semestre atual" />
+            <input className={inputBaseClass} value={formData.semester || ''} onChange={e => setFormData({...formData, semester: e.target.value})} />
+         </div>
+      </div>
+
+      <div className="space-y-2">
+        <LabelWithInfo label="Sobre Mim" info="Texto principal da seção 'Sobre'" />
+        <textarea 
+          className={`${inputBaseClass} min-h-[160px] resize-none`} 
+          value={formData.about_text || ''} 
+          onChange={e => setFormData({...formData, about_text: e.target.value})}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+         <div className="space-y-2">
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1 flex items-center gap-2"><GithubIcon size={14}/> GitHub</label>
+            <input className={inputBaseClass} value={formData.github || ''} onChange={e => setFormData({...formData, github: e.target.value})} placeholder="https://github.com/..." />
+         </div>
+         <div className="space-y-2">
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1 flex items-center gap-2"><Globe size={14}/> LinkedIn</label>
+            <input className={inputBaseClass} value={formData.linkedin || ''} onChange={e => setFormData({...formData, linkedin: e.target.value})} placeholder="https://linkedin.com/in/..." />
+         </div>
+         <div className="space-y-2">
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1 flex items-center gap-2"><LinkIcon size={14}/> WhatsApp</label>
+            <input className={inputBaseClass} value={formData.whatsapp || ''} onChange={e => setFormData({...formData, whatsapp: e.target.value})} placeholder="+55..." />
+         </div>
+      </div>
+    </form>
+  );
+};
 
 const StatsCard = ({ label, value, icon: Icon, color }: any) => {
   const colors: any = {
@@ -226,536 +427,16 @@ const StatsCard = ({ label, value, icon: Icon, color }: any) => {
   );
 };
 
-const inputBaseClass = "w-full p-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none transition-all";
-
-const isValidUrl = (url: string) => {
-  if (!url) return true;
-  const pattern = new RegExp('^(https?:\\/\\/)?'+ 
-    '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+ 
-    '((\\d{1,3}\\.){3}\\d{1,3}))'+ 
-    '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ 
-    '(\\?[;&a-z\\d%_.~+=-]*)?'+ 
-    '(\\#[-a-z\\d_]*)?$','i'); 
-  return !!pattern.test(url);
-};
-
-/* --- ProjectsManagement Refactored --- */
-const ProjectsManagement = ({ projects, refresh, onDelete }: { projects: Project[], refresh: any, onDelete: (id: string) => void }) => {
-  const [isAdding, setIsAdding] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<Partial<Project>>({ title: '', description: '', technologies: [], featured: false });
-  const [techInput, setTechInput] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.title?.trim()) return alert("O título é obrigatório.");
-    if (!formData.technologies || formData.technologies.length === 0) return alert("Adicione ao menos uma tecnologia.");
-    if (formData.github_url && !isValidUrl(formData.github_url)) return alert("URL do GitHub inválida.");
-
-    setLoading(true);
-    try {
-      let image_url = formData.image_url || null;
-      if (file) image_url = await db.uploadFile('projects', file);
-      
-      const payload = { ...formData, image_url };
-      if (editingId) await db.updateProject(editingId, payload);
-      else await db.createProject(payload);
-      
-      setIsAdding(false);
-      setEditingId(null);
-      await refresh();
-    } catch (err: any) { alert(err.message || "Erro ao salvar projeto."); } finally { setLoading(false); }
-  };
-
-  const startEdit = (p: Project) => {
-    setFormData(p);
-    setEditingId(p.id);
-    setIsAdding(true);
-  };
-
-  return (
-    <div className="animate-fadeIn">
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Gerenciar Projetos</h2>
-        {!isAdding && (
-          <button onClick={() => {setIsAdding(true); setEditingId(null); setFormData({title: '', description: '', technologies: [], featured: false});}} className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200">
-            <Plus size={20} /> Novo Projeto
-          </button>
-        )}
-      </div>
-
-      {isAdding ? (
-        <form onSubmit={handleSubmit} className="space-y-8 animate-fadeIn">
-          {/* Seção 1: Básicos */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <h3 className="text-sm font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest flex items-center gap-2">
-              <Info size={16} /> Informações Básicas
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-1">
-                <LabelWithInfo label="Título do Projeto" info="Nome claro e objetivo do seu trabalho." />
-                <input required className={inputBaseClass} value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} placeholder="Ex: E-commerce com React" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1 mb-1.5 block">Destaque</label>
-                <label className="flex items-center gap-3 p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-300 transition-all">
-                  <input type="checkbox" checked={formData.featured} onChange={e => setFormData({...formData, featured: e.target.checked})} className="w-5 h-5 text-blue-600 rounded-lg border-slate-300" />
-                  <span className="text-sm font-medium text-slate-600 dark:text-slate-300">Exibir em destaque na Home</span>
-                </label>
-              </div>
-            </div>
-            <div className="space-y-1">
-              <LabelWithInfo label="Descrição curta" info="Explique brevemente o que o projeto faz e seu papel nele." />
-              <textarea required rows={3} className={inputBaseClass} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} placeholder="Descreva os principais desafios e soluções..." />
-            </div>
-          </div>
-
-          {/* Seção 2: Links */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest flex items-center gap-2">
-              <Globe size={16} /> Links e Acesso
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-1">
-                <LabelWithInfo label="Repositório GitHub" info="Link para o código fonte do projeto." />
-                <div className="relative">
-                  <GithubIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input placeholder="https://github.com/usuario/projeto" className={`${inputBaseClass} pl-12`} value={formData.github_url || ''} onChange={e => setFormData({...formData, github_url: e.target.value})} />
-                </div>
-              </div>
-              <div className="space-y-1">
-                <LabelWithInfo label="Link de Demonstração" info="Link para o site publicado (Vercel, Netlify, etc)." />
-                <div className="relative">
-                  <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input placeholder="https://projeto.vercel.app" className={`${inputBaseClass} pl-12`} value={formData.live_url || ''} onChange={e => setFormData({...formData, live_url: e.target.value})} />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Seção 3: Tecnologias e Mídia */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <h3 className="text-sm font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest flex items-center gap-2">
-              <Cpu size={16} /> Tecnologias e Mídia
-            </h3>
-            <div className="space-y-1">
-              <LabelWithInfo label="Tecnologias Utilizadas" info="Pressione ENTER para adicionar cada tecnologia." />
-              <input className={inputBaseClass} value={techInput} onChange={e => setTechInput(e.target.value)} onKeyDown={e => {
-                if (e.key === 'Enter') { e.preventDefault(); if(techInput.trim()) { setFormData({...formData, technologies: [...(formData.technologies || []), techInput.trim()]}); setTechInput(''); } }
-              }} placeholder="React, Node.js, Supabase..." />
-              <div className="flex flex-wrap gap-2 mt-3">
-                {formData.technologies?.map(t => (
-                  <span key={t} className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-bold flex items-center gap-2">
-                    {t} <button type="button" onClick={() => setFormData({...formData, technologies: formData.technologies?.filter(te => te !== t)})}><X size={12}/></button>
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <LabelWithInfo label="Capa do Projeto" info="Recomendado: 1200x630px. Formatos: JPG, PNG ou WEBP." />
-              <div className="flex items-center gap-4 p-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/50">
-                <div className="p-3 bg-white dark:bg-slate-800 rounded-xl shadow-sm"><ImageIcon className="text-slate-400" /></div>
-                <input type="file" className="text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 transition-all" onChange={e => setFile(e.target.files?.[0] || null)} />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex gap-4 pt-4">
-            <button type="submit" disabled={loading} className="flex-grow px-8 py-4 bg-blue-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 shadow-xl shadow-blue-200 dark:shadow-none hover:scale-[1.02] active:scale-95 transition-all">
-              {loading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : editingId ? 'Salvar Alterações' : 'Publicar Projeto'}
-            </button>
-            <button type="button" onClick={() => setIsAdding(false)} className="px-8 py-4 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all">Cancelar</button>
-          </div>
-        </form>
-      ) : (
-        <div className="grid grid-cols-1 gap-4">
-          {projects.length > 0 ? projects.map(p => (
-            <div key={p.id} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-center transition-all hover:shadow-md">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                  <img src={p.image_url || ''} className="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 dark:text-white">{p.title}</h4>
-                  <div className="flex gap-1.5 mt-1">
-                    {p.technologies.slice(0, 3).map(t => <span key={t} className="text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded uppercase font-bold text-slate-500">{t}</span>)}
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={() => startEdit(p)} className="p-2.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition-colors"><Edit2 size={20} /></button>
-                <button onClick={() => onDelete(p.id)} className="p-2.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors"><Trash2 size={20} /></button>
-              </div>
-            </div>
-          )) : (
-            <div className="text-center py-24 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl text-slate-400">
-              <ImageIcon size={48} className="mx-auto mb-4 opacity-20" />
-              <p className="font-medium">Nenhum projeto cadastrado ainda.</p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
-
-/* --- CertificatesManagement Refactored --- */
-const CertificatesManagement = ({ certs, refresh, onDelete }: { certs: Certificate[], refresh: any, onDelete: (id: string) => void }) => {
-  const [isAdding, setIsAdding] = useState(false);
-  const [formData, setFormData] = useState<Partial<Certificate>>({ name: '', institution: '', year: new Date().getFullYear() });
-  const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name?.trim()) return alert("Nome é obrigatório.");
-    if (!file) return alert("Selecione o arquivo do certificado.");
-
-    setLoading(true);
-    try {
-      const file_url = await db.uploadFile('certificates', file);
-      await db.createCertificate({ ...formData, file_url });
-      setIsAdding(false);
-      setFile(null);
-      await refresh();
-    } catch (err: any) { alert(err.message || "Erro ao salvar certificado."); } finally { setLoading(false); }
-  };
-
-  return (
-    <div className="animate-fadeIn">
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Meus Certificados</h2>
-        {!isAdding && (
-          <button onClick={() => setIsAdding(true)} className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-100">
-            <Plus size={20} /> Adicionar Certificado
-          </button>
-        )}
-      </div>
-
-      {isAdding && (
-        <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6 mb-10 shadow-sm">
-          <div className="space-y-1">
-            <LabelWithInfo label="Nome do Curso/Certificação" info="Ex: Desenvolvedor Web Full Stack" />
-            <input required className={inputBaseClass} value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-1">
-              <LabelWithInfo label="Instituição" info="Ex: Udemy, Alura, Rocketseat..." />
-              <input required className={inputBaseClass} value={formData.institution} onChange={e => setFormData({...formData, institution: e.target.value})} />
-            </div>
-            <div className="space-y-1">
-              <LabelWithInfo label="Ano de Conclusão" info="Ano em que o certificado foi emitido." />
-              <input type="number" required className={inputBaseClass} value={formData.year} onChange={e => setFormData({...formData, year: parseInt(e.target.value)})} />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <LabelWithInfo label="Arquivo (PDF ou Imagem)" info="Envie o comprovante para que os visitantes possam validar." />
-            <div className="p-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-950/50">
-              <input type="file" required className="text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700" onChange={e => setFile(e.target.files?.[0] || null)} />
-            </div>
-          </div>
-          <div className="flex gap-2 pt-4">
-            <button type="submit" disabled={loading} className="flex-grow px-8 py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-xl shadow-blue-200">
-              {loading ? 'Salvando...' : 'Salvar Certificado'}
-            </button>
-            <button type="button" onClick={() => setIsAdding(false)} className="px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-700 rounded-2xl font-bold">Cancelar</button>
-          </div>
-        </form>
-      )}
-
-      <div className="space-y-3">
-        {certs.map(c => (
-          <div key={c.id} className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex justify-between items-center hover:shadow-md transition-all">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl"><Award size={24}/></div>
-              <div>
-                <h4 className="font-bold text-slate-900 dark:text-white">{c.name}</h4>
-                <p className="text-xs text-slate-500 font-medium uppercase tracking-wider">{c.institution} • {c.year}</p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <a href={c.file_url || ''} target="_blank" rel="noreferrer" className="p-2.5 text-blue-600 hover:bg-blue-50 rounded-xl"><ExternalLink size={20} /></a>
-              <button onClick={() => onDelete(c.id)} className="p-2.5 text-red-600 hover:bg-red-50 rounded-xl"><Trash2 size={20}/></button>
-            </div>
-          </div>
-        ))}
+const LabelWithInfo = ({ label, info }: { label: string, info: string }) => (
+  <div className="flex items-center gap-2 mb-1.5 ml-1">
+    <label className="text-sm font-bold text-slate-700 dark:text-slate-300">{label}</label>
+    <div className="group relative">
+      <Info size={14} className="text-slate-400 cursor-help" />
+      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-900 text-white text-[10px] rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+        {info}
       </div>
     </div>
-  );
-};
-
-/* --- ProfileManagement --- */
-const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | null, userId: string, refresh: any }) => {
-  const [formData, setFormData] = useState<Partial<Profile>>({});
-  const [techInput, setTechInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-
-  useEffect(() => { 
-    if (profile) {
-      setFormData(profile);
-      setAvatarPreview(profile.avatar_url || null);
-    } 
-  }, [profile]);
-
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAvatarFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => setAvatarPreview(reader.result as string);
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      let avatar_url = formData.avatar_url || null;
-      if (avatarFile) {
-        avatar_url = await db.uploadFile('avatars', avatarFile);
-      }
-      
-      const updatedProfile = await db.updateProfile(userId, { ...formData, avatar_url });
-      
-      setFormData(updatedProfile);
-      setAvatarPreview(updatedProfile.avatar_url || null);
-      setAvatarFile(null);
-      
-      alert('Perfil atualizado com sucesso!');
-      await refresh();
-    } catch (err: any) { 
-      // Garante que o alerta mostre a mensagem de texto do erro, não o objeto
-      const errorMessage = err.message || JSON.stringify(err);
-      console.error("Erro no update de perfil:", err);
-      alert(`Erro ao atualizar: ${errorMessage}`); 
-    } finally { 
-      setLoading(false); 
-    }
-  };
-
-  const addSkill = () => {
-    if (techInput.trim()) {
-      setFormData({ ...formData, technologies: [...(formData.technologies || []), techInput.trim()] });
-      setTechInput('');
-    }
-  };
-
-  const removeSkill = (skill: string) => {
-    setFormData({ ...formData, technologies: formData.technologies?.filter(s => s !== skill) });
-  };
-
-  return (
-    <div className="animate-fadeIn space-y-10 pb-20">
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-8">Gerenciar Meu Perfil</h2>
-      
-      <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Foto de Perfil */}
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-           <div className="flex flex-col md:flex-row items-center gap-8">
-             <div className="relative group">
-                <div className="w-32 h-32 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-xl">
-                  {avatarPreview ? (
-                    <img src={avatarPreview} className="w-full h-full object-cover" alt="Avatar Preview" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-300"><UserCircle size={64}/></div>
-                  )}
-                </div>
-                <label className="absolute -bottom-2 -right-2 p-2 bg-blue-600 text-white rounded-xl cursor-pointer shadow-lg hover:bg-blue-700 transition-all">
-                  <Camera size={18} />
-                  <input type="file" className="hidden" accept="image/*" onChange={handleAvatarChange} />
-                </label>
-             </div>
-             <div className="text-center md:text-left">
-               <h3 className="text-xl font-bold text-slate-900 dark:text-white">Foto de Perfil</h3>
-               <p className="text-sm text-slate-500 max-w-xs mt-1">Clique no ícone da câmera para enviar uma nova foto. Recomendado imagem quadrada.</p>
-             </div>
-           </div>
-        </div>
-
-        {/* Dados Básicos */}
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-          <h3 className="text-sm font-bold text-blue-600 uppercase tracking-widest flex items-center gap-2">
-             <UserCircle size={16} /> Identificação e Curso
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-1">
-              <LabelWithInfo label="Nome Completo" info="Como você quer ser chamado no site." />
-              <input className={inputBaseClass} value={formData.full_name || ''} onChange={e => setFormData({...formData, full_name: e.target.value})} />
-            </div>
-            <div className="space-y-1">
-              <LabelWithInfo label="E-mail Público" info="E-mail que aparecerá na página Sobre e Contato." />
-              <input className={inputBaseClass} value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
-            </div>
-            <div className="space-y-1">
-              <LabelWithInfo label="Nome do Curso" info="Ex: Bacharelado em Sistemas de Informação." />
-              <input className={inputBaseClass} value={formData.course || ''} onChange={e => setFormData({...formData, course: e.target.value})} />
-            </div>
-            <div className="space-y-1">
-              <LabelWithInfo label="Período Atual" info="Ex: 4º Período." />
-              <input className={inputBaseClass} value={formData.semester || ''} onChange={e => setFormData({...formData, semester: e.target.value})} />
-            </div>
-          </div>
-        </div>
-
-        {/* Biografia */}
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-          <h3 className="text-sm font-bold text-indigo-600 uppercase tracking-widest flex items-center gap-2">
-             <FileCode size={16} /> Sobre Mim
-          </h3>
-          <div className="space-y-1">
-            <LabelWithInfo label="Texto da Bio" info="Escreva sobre sua jornada, objetivos e paixões na tecnologia." />
-            <textarea rows={6} className={inputBaseClass} value={formData.about_text || ''} onChange={e => setFormData({...formData, about_text: e.target.value})} placeholder="Inicie com algo impactante..." />
-          </div>
-        </div>
-
-        {/* Skills */}
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-          <h3 className="text-sm font-bold text-emerald-600 uppercase tracking-widest flex items-center gap-2">
-             <Cpu size={16} /> Minhas Skills
-          </h3>
-          <div className="flex flex-col sm:flex-row gap-3">
-             <div className="flex-grow">
-               <input 
-                 className={inputBaseClass} 
-                 placeholder="Digite uma tecnologia..." 
-                 value={techInput} 
-                 onChange={e => setTechInput(e.target.value)}
-                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-               />
-             </div>
-             <button type="button" onClick={addSkill} className="px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-emerald-700">
-               <Plus size={18} /> Adicionar
-             </button>
-          </div>
-          <div className="flex flex-wrap gap-3 pt-4">
-             {formData.technologies?.map(skill => (
-               <div key={skill} className="group p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl relative hover:border-emerald-500">
-                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 px-2">{skill}</span>
-                  <button type="button" onClick={() => removeSkill(skill)} className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
-                    <X size={14} />
-                  </button>
-               </div>
-             ))}
-          </div>
-        </div>
-
-        {/* Redes Sociais */}
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-          <h3 className="text-sm font-bold text-slate-600 uppercase tracking-widest flex items-center gap-2">
-             <Globe size={16} /> Presença Online
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-500 uppercase">LinkedIn</label>
-              <input className={inputBaseClass} value={formData.linkedin || ''} onChange={e => setFormData({...formData, linkedin: e.target.value})} />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-500 uppercase">GitHub</label>
-              <input className={inputBaseClass} value={formData.github || ''} onChange={e => setFormData({...formData, github: e.target.value})} />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-500 uppercase">WhatsApp</label>
-              <input className={inputBaseClass} value={formData.whatsapp || ''} onChange={e => setFormData({...formData, whatsapp: e.target.value})} />
-            </div>
-          </div>
-        </div>
-
-        <button type="submit" disabled={loading} className="w-full py-5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-2xl font-black text-xl hover:opacity-90 flex items-center justify-center gap-3 shadow-2xl">
-          {loading ? 'Salvando...' : (
-            <>
-              <Check size={24} /> Atualizar Perfil Completo
-            </>
-          )}
-        </button>
-      </form>
-    </div>
-  );
-};
-
-/* --- Outros componentes de gerenciamento omitidos para brevidade mas mantidos iguais --- */
-const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh: any, onDelete: (id: string) => void }) => {
-  const [selected, setSelected] = useState<Message | null>(null);
-  const handleRead = async (m: Message) => {
-    setSelected(m);
-    if (!m.read) {
-      await db.markMessageAsRead(m.id);
-      refresh();
-    }
-  };
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full animate-fadeIn">
-      <div className="lg:col-span-5 space-y-4">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Mensagens</h2>
-        <div className="space-y-2 max-h-[70vh] overflow-y-auto pr-2 scrollbar-hide">
-          {msgs.length > 0 ? msgs.map(m => (
-            <button key={m.id} onClick={() => handleRead(m)} className={`w-full text-left p-4 rounded-2xl border transition-all ${selected?.id === m.id ? 'border-blue-600 ring-4 ring-blue-100 dark:ring-blue-900/20 bg-white dark:bg-slate-900' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800'} ${!m.read && 'bg-blue-50/50 dark:bg-blue-900/10'}`}>
-              <div className="flex justify-between items-center mb-1">
-                <span className={`text-sm font-bold ${!m.read ? 'text-blue-700 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}`}>{m.name}</span>
-                {!m.read && <div className="w-2 h-2 bg-blue-600 rounded-full"></div>}
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{m.subject || 'Sem assunto'}</p>
-            </button>
-          )) : <p className="text-slate-400 text-center py-10">Nenhuma mensagem recebida.</p>}
-        </div>
-      </div>
-      <div className="lg:col-span-7">
-         {selected ? (
-           <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 h-full shadow-sm">
-             <div className="flex justify-between items-start mb-6">
-                <div><h3 className="text-xl font-bold text-slate-900 dark:text-white">{selected.name}</h3><p className="text-sm text-slate-500">{selected.email}</p></div>
-                <button onClick={() => onDelete(selected.id)} className="p-3 text-red-500 hover:bg-red-50 rounded-xl"><Trash2 size={24}/></button>
-             </div>
-             <div className="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800"><span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-2">Assunto</span><p className="text-lg font-bold text-slate-900 dark:text-white">{selected.subject || 'Nenhum'}</p></div>
-             <div className="space-y-3"><span className="text-xs font-bold text-slate-400 uppercase tracking-widest block">Mensagem</span><p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed text-base">{selected.content}</p></div>
-           </div>
-         ) : (
-           <div className="flex flex-col items-center justify-center h-full border-2 border-dashed border-slate-200 rounded-3xl text-slate-400"><MessageSquare size={48} className="mb-4 opacity-10" /><p className="font-medium">Selecione uma mensagem</p></div>
-         )}
-      </div>
-    </div>
-  );
-};
-
-const ExperiencesManager = ({ exps, refresh, onDelete }: { exps: Experience[], refresh: any, onDelete: (id: string) => void }) => {
-  const [isAdding, setIsAdding] = useState(false);
-  const [formData, setFormData] = useState<Partial<Experience>>({ type: 'trabalho' });
-  const [loading, setLoading] = useState(false);
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try { await db.createExperience(formData); setIsAdding(false); setFormData({ type: 'trabalho' }); await refresh(); } catch (err: any) { alert(err.message); } finally { setLoading(false); }
-  };
-  return (
-    <div className="animate-fadeIn">
-      <div className="flex justify-between items-center mb-8"><h2 className="text-2xl font-bold text-slate-900 dark:text-white">Gerenciar Experiências</h2>{!isAdding && <button onClick={() => setIsAdding(true)} className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg"><Plus size={20} /> Nova Experiência</button>}</div>
-      {isAdding && (
-        <form onSubmit={handleSubmit} className="mb-10 p-8 bg-white dark:bg-slate-900 border border-slate-200 rounded-3xl space-y-6 shadow-sm">
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-             <div className="space-y-1"><LabelWithInfo label="Cargo" info="..." /><input required className={inputBaseClass} value={formData.title || ''} onChange={e => setFormData({...formData, title: e.target.value})} /></div>
-             <div className="space-y-1"><LabelWithInfo label="Empresa" info="..." /><input required className={inputBaseClass} value={formData.company || ''} onChange={e => setFormData({...formData, company: e.target.value})} /></div>
-             <div className="space-y-1"><LabelWithInfo label="Início" info="..." /><input className={inputBaseClass} value={formData.start_date || ''} onChange={e => setFormData({...formData, start_date: e.target.value})} /></div>
-             <div className="space-y-1"><LabelWithInfo label="Fim" info="..." /><input className={inputBaseClass} value={formData.end_date || ''} onChange={e => setFormData({...formData, end_date: e.target.value})} /></div>
-             <div className="md:col-span-2 space-y-1"><LabelWithInfo label="Tipo" info="..." /><select className={inputBaseClass} value={formData.type} onChange={e => setFormData({...formData, type: e.target.value as any})}><option value="trabalho">Trabalho</option><option value="academico">Acadêmico</option></select></div>
-           </div>
-           <div className="space-y-1"><LabelWithInfo label="Descrição" info="..." /><textarea className={inputBaseClass} rows={4} value={formData.description || ''} onChange={e => setFormData({...formData, description: e.target.value})} /></div>
-           <div className="flex gap-4 pt-4 border-t"><button type="submit" disabled={loading} className="flex-grow px-8 py-4 bg-blue-600 text-white rounded-2xl font-bold">{loading ? 'Salvando...' : 'Salvar Experiência'}</button><button type="button" onClick={() => setIsAdding(false)} className="px-8 py-4 bg-slate-100 text-slate-700 rounded-2xl font-bold">Cancelar</button></div>
-        </form>
-      )}
-      <div className="space-y-4">
-        {exps.map(e => (
-          <div key={e.id} className="p-6 bg-white dark:bg-slate-900 border border-slate-200 rounded-2xl flex justify-between items-center transition-all hover:shadow-md">
-            <div className="flex items-center gap-4"><div className={`p-4 rounded-2xl ${e.type === 'academico' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-600'}`}><Briefcase size={28} /></div><div><h4 className="font-bold text-slate-900 dark:text-white leading-tight">{e.title}</h4><p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">{e.company} • {e.start_date} - {e.end_date}</p></div></div>
-            <button onClick={() => onDelete(e.id)} className="p-3 text-red-600 hover:bg-red-50 rounded-xl transition-colors"><Trash2 size={20}/></button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+  </div>
+);
 
 export default AdminDashboard;

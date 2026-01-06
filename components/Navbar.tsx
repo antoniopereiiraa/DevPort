@@ -22,16 +22,11 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsD
   ];
 
   const handleNavClick = (id: string) => {
-    // Sincroniza a URL ao clicar (removendo /admin se existir)
-    if (id !== 'admin' && window.location.pathname === '/admin') {
-      window.history.pushState({}, '', '/');
-    }
     setActiveTab(id);
     setIsOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Se estivermos na aba admin, não mostramos os links normais ativos no navbar para manter o foco
   const isCurrentlyAdmin = activeTab === 'admin';
 
   return (

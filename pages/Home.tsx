@@ -48,7 +48,6 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 text-center">
-          {/* Avatar na Home */}
           <div className="mb-8 flex justify-center animate-scaleIn">
              <div className="w-24 h-24 md:w-32 md:h-32 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-2xl relative">
                 {profile?.avatar_url ? (
@@ -73,7 +72,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
           <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed animate-slideUp delay-100">
             {profile?.about_text ? (
               profile.about_text.length > 150 ? `${profile.about_text.substring(0, 150)}...` : profile.about_text
-            ) : 'Desenvolvedor em formação apaixonado por criar soluções inovadoras e escaláveis. Focado no ecossistema Web moderno.'}
+            ) : 'Desenvolvedor em formação apaixonado por criar soluções inovadoras e escaláveis.'}
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-slideUp delay-200">
@@ -133,7 +132,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
           <div className="max-w-xl">
             <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Projetos em Destaque</h2>
             <p className="text-slate-600 dark:text-slate-400">
-              Uma seleção dos meus trabalhos mais recentes e desafiadores, aplicando conceitos aprendidos durante a graduação.
+              Uma seleção dos meus trabalhos mais recentes e desafiadores.
             </p>
           </div>
           <button 
@@ -166,7 +165,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/20 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 animate-fadeIn">
+          <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/20 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700">
             <p className="text-slate-500">Nenhum projeto em destaque no momento.</p>
           </div>
         )}

@@ -22,24 +22,26 @@ const App: React.FC = () => {
   const [user, setUser] = useState<AuthUser>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
-  // Lógica para detectar /admin na URL
+  // Lógica de Roteamento via Hash (#)
   useEffect(() => {
-    const handleLocationChange = () => {
-      const path = window.location.pathname;
-      if (path === '/admin') {
-        setActiveTab('admin');
-      } else if (path === '/' && activeTab === 'admin') {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#/', '');
+      const validTabs = ['home', 'about', 'projects', 'certificates', 'contact', 'admin'];
+      
+      if (hash && validTabs.includes(hash)) {
+        setActiveTab(hash);
+      } else if (!hash || hash === '') {
         setActiveTab('home');
       }
     };
 
-    // Checa no carregamento inicial
-    handleLocationChange();
+    // Executa no carregamento inicial
+    handleHashChange();
 
-    // Ouve mudanças de histórico (voltar/avançar)
-    window.addEventListener('popstate', handleLocationChange);
-    return () => window.removeEventListener('popstate', handleLocationChange);
-  }, [activeTab]);
+    // Escuta mudanças na URL
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   useEffect(() => {
     if (isSupabaseConfigured && supabase) {
@@ -81,21 +83,20 @@ const App: React.FC = () => {
     if (activeTab === 'admin') {
       return user ? (
         <AdminDashboard user={user} setActiveTab={(tab) => {
-          if (tab !== 'admin') window.history.pushState({}, '', '/');
-          setActiveTab(tab);
+          window.location.hash = `#/${tab}`;
         }} />
       ) : (
-        <AdminLogin onLoginSuccess={() => setActiveTab('admin')} />
+        <AdminLogin onLoginSuccess={() => window.location.hash = '#/admin'} />
       );
     }
 
     switch (activeTab) {
-      case 'home': return <Home setActiveTab={setActiveTab} />;
+      case 'home': return <Home setActiveTab={(tab) => window.location.hash = `#/${tab}`} />;
       case 'about': return <About />;
       case 'projects': return <Projects />;
       case 'certificates': return <Certificates />;
       case 'contact': return <Contact />;
-      default: return <Home setActiveTab={setActiveTab} />;
+      default: return <Home setActiveTab={(tab) => window.location.hash = `#/${tab}`} />;
     }
   };
 
@@ -103,7 +104,7 @@ const App: React.FC = () => {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900">
         <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="mt-4 text-slate-600 dark:text-slate-400 font-medium text-sm">Iniciando sistema...</p>
+        <p className="mt-4 text-slate-600 dark:text-slate-400 font-medium text-sm">Validando acesso...</p>
       </div>
     );
   }
@@ -112,7 +113,7 @@ const App: React.FC = () => {
     <div className="min-h-screen flex flex-col transition-colors duration-300">
       <Navbar 
         activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
+        setActiveTab={(tab) => window.location.hash = `#/${tab}`} 
         isDark={isDark} 
         setIsDark={setIsDark}
         isAdmin={!!user}
@@ -133,13 +134,13 @@ const App: React.FC = () => {
             </div>
             
             <div className="flex items-center gap-4">
-               <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-all">
+               <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white transition-all">
                 <Github size={20} />
               </a>
-              <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-all">
+              <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white transition-all">
                 <Linkedin size={20} />
               </a>
-              <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-all">
+              <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white transition-all">
                 <Mail size={20} />
               </a>
             </div>
