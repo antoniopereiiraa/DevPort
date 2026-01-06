@@ -1,0 +1,8 @@
+{
+  "name": "DevPort - Professional Student Portfolio",
+  "description": "A high-end portfolio for Information Systems students with a full administrative panel, powered by Next.js, TypeScript, Tailwind CSS, and Supabase.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
