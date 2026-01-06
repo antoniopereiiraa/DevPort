@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Menu, X, Code2, Sun, Moon, LogIn } from 'lucide-react';
+import { Menu, X, Code2, Sun, Moon } from 'lucide-react';
 
 interface NavbarProps {
   activeTab: string;
@@ -22,15 +22,23 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsD
   ];
 
   const handleNavClick = (id: string) => {
+    // Sincroniza a URL ao clicar (removendo /admin se existir)
+    if (id !== 'admin' && window.location.pathname === '/admin') {
+      window.history.pushState({}, '', '/');
+    }
     setActiveTab(id);
     setIsOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Se estivermos na aba admin, não mostramos os links normais ativos no navbar para manter o foco
+  const isCurrentlyAdmin = activeTab === 'admin';
 
   return (
     <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setActiveTab('home')}>
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => handleNavClick('home')}>
             <div className="p-2 bg-blue-600 rounded-lg text-white">
               <Code2 size={24} />
             </div>
@@ -59,17 +67,23 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsD
             <button
               onClick={() => setIsDark(!isDark)}
               className="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+              title="Alternar Tema"
             >
               {isDark ? <Sun size={20} /> : <Moon size={20} />}
             </button>
 
-            <button
-              onClick={() => setActiveTab('admin')}
-              className="ml-2 flex items-center gap-2 px-4 py-2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-lg text-sm font-medium hover:opacity-90 transition-all shadow-md shadow-slate-200 dark:shadow-none"
-            >
-              <LogIn size={16} />
-              {isAdmin ? 'Admin' : 'Login'}
-            </button>
+            {isAdmin && (
+               <button
+                onClick={() => handleNavClick('admin')}
+                className={`ml-2 px-3 py-1 rounded-full text-[10px] font-bold border ${
+                  isCurrentlyAdmin 
+                    ? 'bg-blue-600 text-white border-blue-600' 
+                    : 'text-blue-600 border-blue-600 hover:bg-blue-50'
+                }`}
+              >
+                MODO ADMIN
+              </button>
+            )}
           </div>
 
           <div className="md:hidden flex items-center gap-2">
@@ -105,12 +119,14 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsD
               {link.label}
             </button>
           ))}
-          <button
-            onClick={() => handleNavClick('admin')}
-            className="block w-full text-left px-4 py-3 text-slate-900 dark:text-slate-100 font-bold"
-          >
-            {isAdmin ? 'Acessar Painel Admin' : 'Login Administrativo'}
-          </button>
+          {isAdmin && (
+             <button
+              onClick={() => handleNavClick('admin')}
+              className="block w-full text-left px-4 py-3 text-blue-600 font-bold"
+            >
+              Painel Administrativo
+            </button>
+          )}
         </div>
       )}
     </nav>

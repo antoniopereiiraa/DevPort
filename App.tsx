@@ -22,6 +22,25 @@ const App: React.FC = () => {
   const [user, setUser] = useState<AuthUser>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
+  // Lógica para detectar /admin na URL
+  useEffect(() => {
+    const handleLocationChange = () => {
+      const path = window.location.pathname;
+      if (path === '/admin') {
+        setActiveTab('admin');
+      } else if (path === '/' && activeTab === 'admin') {
+        setActiveTab('home');
+      }
+    };
+
+    // Checa no carregamento inicial
+    handleLocationChange();
+
+    // Ouve mudanças de histórico (voltar/avançar)
+    window.addEventListener('popstate', handleLocationChange);
+    return () => window.removeEventListener('popstate', handleLocationChange);
+  }, [activeTab]);
+
   useEffect(() => {
     if (isSupabaseConfigured && supabase) {
       supabase.auth.getSession()
@@ -61,7 +80,10 @@ const App: React.FC = () => {
   const renderContent = () => {
     if (activeTab === 'admin') {
       return user ? (
-        <AdminDashboard user={user} setActiveTab={setActiveTab} />
+        <AdminDashboard user={user} setActiveTab={(tab) => {
+          if (tab !== 'admin') window.history.pushState({}, '', '/');
+          setActiveTab(tab);
+        }} />
       ) : (
         <AdminLogin onLoginSuccess={() => setActiveTab('admin')} />
       );
