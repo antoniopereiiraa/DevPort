@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Download, Code2, GraduationCap, Briefcase, User } from 'lucide-react';
 import { db } from '../services/database';
-import { Project, Profile } from '../types';
+import { Project, Profile, Certificate } from '../types';
 import ProjectCard from '../components/ProjectCard';
 
 interface HomeProps {
@@ -12,17 +12,36 @@ interface HomeProps {
 const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
   const [featuredProjects, setFeaturedProjects] = useState<Project[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [stats, setStats] = useState({
+    projects: 0,
+    techs: 0,
+    certs: 0
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [projects, prof] = await Promise.all([
-          db.getFeaturedProjects(),
+        // Buscamos tudo em paralelo para performance
+        const [allProjects, allCerts, prof] = await Promise.all([
+          db.getProjects(),
+          db.getCertificates(),
           db.getProfile()
         ]);
-        setFeaturedProjects(projects || []);
+
+        // Projetos em destaque (apenas os marcados como destaque)
+        const featured = allProjects.filter(p => p.featured).slice(0, 3);
+        setFeaturedProjects(featured);
+        
         setProfile(prof || null);
+
+        // Sincronização das estatísticas reais
+        setStats({
+          projects: allProjects.length,
+          techs: prof?.technologies?.length || 0,
+          certs: allCerts.length
+        });
+
       } catch (err: any) {
         console.error("Error loading home data:", err?.message || err);
       } finally {
@@ -93,7 +112,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
         </div>
       </section>
 
-      {/* Stats Section */}
+      {/* Stats Section Sincronizada */}
       <section className="bg-slate-50 dark:bg-slate-800/50 py-16 border-y border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex items-center gap-5 p-6 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 animate-scaleIn delay-100">
@@ -101,7 +120,9 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
                     <Briefcase size={28} />
                 </div>
                 <div>
-                    <div className="text-3xl font-bold text-slate-900 dark:text-white">5+</div>
+                    <div className="text-3xl font-bold text-slate-900 dark:text-white">
+                      {loading ? '...' : stats.projects}
+                    </div>
                     <div className="text-sm text-slate-500">Projetos Ativos</div>
                 </div>
             </div>
@@ -110,7 +131,9 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
                     <Code2 size={28} />
                 </div>
                 <div>
-                    <div className="text-3xl font-bold text-slate-900 dark:text-white">12+</div>
+                    <div className="text-3xl font-bold text-slate-900 dark:text-white">
+                      {loading ? '...' : stats.techs}
+                    </div>
                     <div className="text-sm text-slate-500">Tecnologias</div>
                 </div>
             </div>
@@ -119,7 +142,9 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
                     <Download size={28} />
                 </div>
                 <div>
-                    <div className="text-3xl font-bold text-slate-900 dark:text-white">10+</div>
+                    <div className="text-3xl font-bold text-slate-900 dark:text-white">
+                      {loading ? '...' : stats.certs}
+                    </div>
                     <div className="text-sm text-slate-500">Certificados</div>
                 </div>
             </div>
