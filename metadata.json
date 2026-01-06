@@ -1,6 +1,6 @@
 {
-  "name": "DevPort - Professional Student Portfolio",
-  "description": "A high-end portfolio for Information Systems students with a full administrative panel, powered by Next.js, TypeScript, Tailwind CSS, and Supabase.",
+  "name": "Antônio | Portfólio Profissional",
+  "description": "Portfólio de estudante de Sistemas de Informação focado em desenvolvimento full-stack, exibindo projetos e certificações.",
   "requestFramePermissions": [
     "camera",
     "microphone"
