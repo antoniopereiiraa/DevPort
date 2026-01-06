@@ -23,9 +23,11 @@ export const db = {
   },
 
   async updateProfile(id: string, updates: Partial<Profile>) {
-    // Removemos campos undefined e o próprio ID para evitar conflitos no upsert
+    // Removemos campos que não devem ser atualizados via formulário
+    const { created_at, ...allowedUpdates } = updates as any;
+    
     const cleanUpdates = Object.fromEntries(
-      Object.entries(updates).filter(([key, v]) => v !== undefined && key !== 'id')
+      Object.entries(allowedUpdates).filter(([key, v]) => v !== undefined && key !== 'id')
     );
 
     const { data, error } = await supabase
@@ -36,8 +38,10 @@ export const db = {
     
     if (error) {
       console.error('Erro detalhado do Supabase:', error);
-      // Lançamos um erro com a mensagem amigável vinda do Supabase
-      throw new Error(error.message || 'Erro desconhecido ao atualizar perfil');
+      if (error.code === 'PGRST204') {
+        throw new Error('O banco de dados ainda não reconheceu as novas colunas. Por favor, execute "NOTIFY pgrst, \'reload schema\';" no SQL Editor do Supabase.');
+      }
+      throw new Error(error.message || 'Erro ao atualizar perfil');
     }
     return data as Profile;
   },
@@ -45,12 +49,19 @@ export const db = {
   // --- Projects ---
   async getProjects() {
     if (!isSupabaseConfigured) return [];
-    const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .order('created_at', { ascending: false });
     return (data || []) as Project[];
   },
 
   async getFeaturedProjects() {
-    const { data, error } = await supabase.from('projects').select('*').eq('featured', true).limit(3);
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .eq('featured', true)
+      .limit(3);
     return (data || []) as Project[];
   },
 
@@ -67,10 +78,12 @@ export const db = {
   },
 
   async deleteProject(id: string) {
-    await supabase.from('projects').delete().eq('id', id);
+    const { error } = await supabase.from('projects').delete().eq('id', id);
+    if (error) throw new Error(error.message);
   },
 
   async incrementProjectViews(id: string) {
+    // Usamos rpc se possível, ou uma atualização simples
     const { data } = await supabase.from('projects').select('views_count').eq('id', id).single();
     if (data) {
       await supabase.from('projects').update({ views_count: (data.views_count || 0) + 1 }).eq('id', id);
@@ -90,7 +103,8 @@ export const db = {
   },
 
   async deleteExperience(id: string) {
-    await supabase.from('experiences').delete().eq('id', id);
+    const { error } = await supabase.from('experiences').delete().eq('id', id);
+    if (error) throw new Error(error.message);
   },
 
   // --- Messages ---
@@ -109,7 +123,8 @@ export const db = {
   },
 
   async deleteMessage(id: string) {
-    await supabase.from('messages').delete().eq('id', id);
+    const { error } = await supabase.from('messages').delete().eq('id', id);
+    if (error) throw new Error(error.message);
   },
 
   // --- Certificates ---
@@ -120,37 +135,29 @@ export const db = {
 
   async createCertificate(cert: any) {
     const { data, error } = await supabase.from('certificates').insert(cert).select().single();
-    if (error) {
-      throw new Error(error.message);
-    }
+    if (error) throw new Error(error.message);
     return data;
   },
 
   async deleteCertificate(id: string) {
-    await supabase.from('certificates').delete().eq('id', id);
+    const { error } = await supabase.from('certificates').delete().eq('id', id);
+    if (error) throw new Error(error.message);
   },
 
   // --- Storage ---
   async uploadFile(bucket: string, file: File) {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      throw new Error("Sessão expirada. Por favor, faça login novamente.");
-    }
+    if (!session) throw new Error("Sessão expirada. Faça login novamente.");
 
     const fileExt = file.name.split('.').pop();
     const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
     const filePath = `${fileName}`;
 
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from(bucket)
-      .upload(filePath, file, {
-        cacheControl: '3600',
-        upsert: false
-      });
+      .upload(filePath, file, { cacheControl: '3600', upsert: false });
 
-    if (error) {
-      throw new Error(error.message);
-    }
+    if (error) throw new Error(error.message);
 
     const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(filePath);
     return urlData.publicUrl;

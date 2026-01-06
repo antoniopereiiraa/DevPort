@@ -14,7 +14,6 @@ import { Github, Linkedin, Mail } from 'lucide-react';
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('home');
-  // Inicializa o estado isDark baseado no localStorage ou preferência do sistema
   const [isDark, setIsDark] = useState(() => {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme) return savedTheme === 'dark';
@@ -23,15 +22,16 @@ const App: React.FC = () => {
   const [user, setUser] = useState<AuthUser>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
-  // Efeito para autenticação
   useEffect(() => {
-    if (isSupabaseConfigured) {
-      supabase.auth.getSession().then(({ data: { session } }) => {
-        if (session) {
-          setUser({ id: session.user.id, email: session.user.email || '' });
-        }
-        setLoadingAuth(false);
-      });
+    if (isSupabaseConfigured && supabase) {
+      supabase.auth.getSession()
+        .then(({ data: { session } }) => {
+          if (session) {
+            setUser({ id: session.user.id, email: session.user.email || '' });
+          }
+        })
+        .catch(err => console.error("Erro na sessão:", err))
+        .finally(() => setLoadingAuth(false));
 
       const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
         if (session) {
@@ -47,7 +47,6 @@ const App: React.FC = () => {
     }
   }, []);
 
-  // Efeito para aplicar o tema no elemento <html>
   useEffect(() => {
     const root = window.document.documentElement;
     if (isDark) {
@@ -82,7 +81,7 @@ const App: React.FC = () => {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900">
         <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="mt-4 text-slate-600 dark:text-slate-400 font-medium">Carregando...</p>
+        <p className="mt-4 text-slate-600 dark:text-slate-400 font-medium text-sm">Iniciando sistema...</p>
       </div>
     );
   }

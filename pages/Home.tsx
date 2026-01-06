@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Download, Code2, GraduationCap, Briefcase } from 'lucide-react';
+import { ArrowRight, Download, Code2, GraduationCap, Briefcase, User } from 'lucide-react';
 import { db } from '../services/database';
 import { Project, Profile } from '../types';
 import ProjectCard from '../components/ProjectCard';
@@ -48,6 +48,17 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 text-center">
+          {/* Avatar na Home */}
+          <div className="mb-8 flex justify-center animate-scaleIn">
+             <div className="w-24 h-24 md:w-32 md:h-32 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-2xl relative">
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-slate-300"><User size={48}/></div>
+                )}
+             </div>
+          </div>
+
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-6 animate-fadeIn">
             <GraduationCap size={14} />
             {profile?.course || 'Sistemas de Informação'} • {profile?.semester || '4º Período'}

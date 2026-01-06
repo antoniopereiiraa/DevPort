@@ -1,11 +1,20 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-// Credenciais reais fornecidas pelo usuário
 const supabaseUrl = 'https://wwelkcehcwnudfaznntq.supabase.co';
 const supabaseAnonKey = 'sb_publishable_Du6L9vMwXAlJ8NnthdCKjw_VrYpJYQi';
 
-// Agora que temos as chaves, o sistema está configurado
-export const isSupabaseConfigured = true;
+let supabaseInstance;
+let isConfigured = false;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+try {
+  // Nota: Se a chave começar com 'sb_publishable', verifique se é realmente a 'anon/public' key.
+  // Chaves do Supabase geralmente são strings JWT longas.
+  supabaseInstance = createClient(supabaseUrl, supabaseAnonKey);
+  isConfigured = !!supabaseUrl && !!supabaseAnonKey;
+} catch (error) {
+  console.error("Erro crítico ao inicializar Supabase:", error);
+}
+
+export const isSupabaseConfigured = isConfigured;
+export const supabase = supabaseInstance;
