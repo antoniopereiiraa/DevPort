@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, X, Code2, Sun, Moon, Laptop, ChevronDown } from 'lucide-react';
+import { Menu, X, Code2, Sun, Moon, SunMoon, ChevronDown } from 'lucide-react';
 import { ThemeMode } from '../App';
 
 interface NavbarProps {
@@ -46,10 +46,10 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
   const themeOptions = [
     { id: 'light', label: 'Claro', icon: Sun },
     { id: 'dark', label: 'Escuro', icon: Moon },
-    { id: 'system', label: 'Sistema', icon: Laptop },
+    { id: 'system', label: 'Automático', icon: SunMoon },
   ];
 
-  const CurrentThemeIcon = themeOptions.find(opt => opt.id === themeMode)?.icon || Laptop;
+  const CurrentThemeIcon = themeOptions.find(opt => opt.id === themeMode)?.icon || SunMoon;
 
   return (
     <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
@@ -85,15 +85,15 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
             <div className="relative" ref={themeMenuRef}>
               <button
                 onClick={() => setIsThemeMenuOpen(!isThemeMenuOpen)}
-                className="flex items-center gap-2 p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                className="flex items-center gap-2 p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors min-w-[40px] justify-center"
                 title="Trocar Tema"
               >
-                <CurrentThemeIcon size={20} />
-                <ChevronDown size={14} className={`transition-transform ${isThemeMenuOpen ? 'rotate-180' : ''}`} />
+                <CurrentThemeIcon size={20} className="transition-all" />
+                <ChevronDown size={14} className={`transition-transform duration-300 ${isThemeMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {isThemeMenuOpen && (
-                <div className="absolute right-0 mt-2 w-36 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 p-1 animate-scaleIn z-50">
+                <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-700 p-1.5 animate-scaleIn z-50">
                   {themeOptions.map((opt) => (
                     <button
                       key={opt.id}
@@ -101,13 +101,13 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
                         setThemeMode(opt.id as ThemeMode);
                         setIsThemeMenuOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-bold transition-all ${
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-bold transition-all ${
                         themeMode === opt.id 
                           ? 'bg-blue-600 text-white shadow-lg' 
                           : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
                       }`}
                     >
-                      <opt.icon size={14} />
+                      <opt.icon size={16} />
                       {opt.label}
                     </button>
                   ))}
@@ -137,11 +137,11 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
                 const next = modes[(modes.indexOf(themeMode) + 1) % modes.length];
                 setThemeMode(next);
               }}
-              className="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5 border border-slate-100 dark:border-slate-800"
+              className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 border border-slate-100 dark:border-slate-800 transition-all active:scale-90"
             >
-              <CurrentThemeIcon size={18} />
-              <span className="text-[10px] font-black uppercase tracking-tighter opacity-60">
-                {themeMode === 'system' ? 'Auto' : themeMode}
+              <CurrentThemeIcon size={20} />
+              <span className="text-[10px] font-black uppercase tracking-tighter opacity-70">
+                {themeMode === 'system' ? 'Auto' : themeMode === 'light' ? 'Claro' : 'Escuro'}
               </span>
             </button>
             
@@ -157,7 +157,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 pt-2 pb-3 space-y-1">
+        <div className="md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 pt-2 pb-3 space-y-1 animate-fadeIn">
           {navLinks.map((link) => (
             <button
               key={link.id}
