@@ -25,6 +25,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   const [msgs, setMsgs] = useState<Message[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: string; type: 'project' | 'certificate' | 'experience' | 'message' }>({
     isOpen: false,
@@ -94,6 +95,16 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
         onCancel={() => setDeleteModal({ ...deleteModal, isOpen: false })}
       />
 
+      <ConfirmationModal
+        isOpen={logoutModalOpen}
+        title="Confirm Logout"
+        message="Are you sure you want to log out?"
+        confirmText="Log Out"
+        onConfirm={handleLogout}
+        onCancel={() => setLogoutModalOpen(false)}
+        isDanger={true}
+      />
+
       {/* Sidebar */}
       <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 hidden md:flex flex-col">
         <div className="p-6 flex-grow">
@@ -138,7 +149,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
           <button onClick={() => window.location.hash = '#/home'} className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm font-bold transition-all">
             <HomeIcon size={18} /> Ver Site
           </button>
-          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl text-sm font-bold transition-all">
+          <button onClick={() => setLogoutModalOpen(true)} className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl text-sm font-bold transition-all">
             <LogOut size={18} /> Sair
           </button>
         </div>

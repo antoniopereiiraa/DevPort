@@ -22,6 +22,22 @@ const App: React.FC = () => {
   const [user, setUser] = useState<AuthUser>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
+  // Monitorar tema do dispositivo em tempo real
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    const handleChange = (e: MediaQueryListEvent) => {
+      // Só sincroniza se o usuário não tiver definido uma preferência manual salva
+      const manualTheme = localStorage.getItem('theme');
+      if (!manualTheme) {
+        setIsDark(e.matches);
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
   // Lógica de Roteamento via Hash (#)
   useEffect(() => {
     const handleHashChange = () => {
@@ -35,10 +51,7 @@ const App: React.FC = () => {
       }
     };
 
-    // Executa no carregamento inicial
     handleHashChange();
-
-    // Escuta mudanças na URL
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
@@ -72,12 +85,15 @@ const App: React.FC = () => {
     const root = window.document.documentElement;
     if (isDark) {
       root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
     } else {
       root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
     }
   }, [isDark]);
+
+  const toggleTheme = (val: boolean) => {
+    setIsDark(val);
+    localStorage.setItem('theme', val ? 'dark' : 'light');
+  };
 
   const renderContent = () => {
     if (activeTab === 'admin') {
@@ -115,7 +131,7 @@ const App: React.FC = () => {
         activeTab={activeTab} 
         setActiveTab={(tab) => window.location.hash = `#/${tab}`} 
         isDark={isDark} 
-        setIsDark={setIsDark}
+        setIsDark={toggleTheme}
         isAdmin={!!user}
       />
       
