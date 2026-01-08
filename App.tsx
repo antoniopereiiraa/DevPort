@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -15,43 +15,19 @@ import { Github, Linkedin, Mail } from 'lucide-react';
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('home');
   
-  // Inicialização do estado baseada no que o script do head já aplicou ao documentElement
-  const [isDark, setIsDark] = useState(() => {
-    return document.documentElement.classList.contains('dark');
-  });
+  // Função auxiliar para obter o tema inicial de forma segura
+  const getInitialTheme = () => {
+    if (typeof window === 'undefined') return false;
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) return savedTheme === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  };
 
+  const [isDark, setIsDark] = useState(getInitialTheme);
   const [user, setUser] = useState<AuthUser>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
-  // 1. Sincronização com o Sistema em Tempo Real
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    
-    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-      // Sincroniza automaticamente se o usuário não tiver uma preferência manual salva
-      const manualTheme = localStorage.getItem('theme');
-      if (!manualTheme) {
-        setIsDark(e.matches);
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleSystemThemeChange);
-    return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
-  }, []);
-
-  // 2. Sincronização entre Abas (Cross-tab sync)
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'theme') {
-        setIsDark(e.newValue === 'dark');
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
-
-  // 3. Aplicação da classe no HTML ao mudar o estado
+  // Efeito para aplicar a classe no documento e persistir a escolha
   useEffect(() => {
     const root = window.document.documentElement;
     if (isDark) {
@@ -60,6 +36,45 @@ const App: React.FC = () => {
       root.classList.remove('dark');
     }
   }, [isDark]);
+
+  // Monitorar mudanças no sistema (Dark Mode do Celular/PC)
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      // Só altera automaticamente se o usuário nunca tiver clicado no botão manualmente
+      const manualPref = localStorage.getItem('theme');
+      if (!manualPref) {
+        setIsDark(e.matches);
+      }
+    };
+
+    // Suporte para navegadores antigos e novos
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange);
+    } else {
+      mediaQuery.addListener(handleChange);
+    }
+
+    return () => {
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener('change', handleChange);
+      } else {
+        mediaQuery.removeListener(handleChange);
+      }
+    };
+  }, []);
+
+  // Monitorar mudanças de localStorage (entre abas)
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'theme') {
+        setIsDark(e.newValue === 'dark');
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   // Lógica de Roteamento via Hash (#)
   useEffect(() => {
@@ -79,6 +94,7 @@ const App: React.FC = () => {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  // Lógica de Autenticação
   useEffect(() => {
     if (isSupabaseConfigured && supabase) {
       supabase.auth.getSession()

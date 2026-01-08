@@ -13,18 +13,27 @@
     <!-- Performance: Preconnect para imagens -->
     <link rel="preconnect" href="https://wwelkcehcwnudfaznntq.supabase.co">
 
-    <!-- Script de Prevenção de Flash de Tema (Crítico para UX Seamless) -->
+    <!-- Script de Prevenção de Flash de Tema (Versão Ultra-Resiliente) -->
     <script>
       (function() {
-        try {
-          const savedTheme = localStorage.getItem('theme');
-          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+        const setTheme = (isDark) => {
+          if (isDark) {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');
           }
-        } catch (e) {}
+        };
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+          setTheme(true);
+        } else if (savedTheme === 'light') {
+          setTheme(false);
+        } else {
+          // Se não houver preferência manual, segue o sistema
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          setTheme(systemDark);
+        }
       })();
     </script>
 
@@ -42,7 +51,7 @@
     <meta property="twitter:description" content="Confira meus projetos de desenvolvimento e trajetória acadêmica em Sistemas de Informação." />
     <meta property="twitter:image" content="https://wwelkcehcwnudfaznntq.supabase.co/storage/v1/object/public/assets/og-image.png" />
 
-    <!-- Favicon Moderno (Ícone de Programação estilizado) -->
+    <!-- Favicon Moderno -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%232563eb'/><path d='M35 35L20 50L35 65M65 35L80 50L65 65' stroke='white' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
     
     <script src="https://cdn.tailwindcss.com"></script>
