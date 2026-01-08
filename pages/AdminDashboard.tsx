@@ -5,7 +5,7 @@ import {
   Plus, Edit2, Trash2, Check, X, Upload, Home as HomeIcon, 
   AlertCircle, Mail, Briefcase, MessageSquare, Eye, ExternalLink, Globe,
   Info, Github as GithubIcon, Link as LinkIcon, Image as ImageIcon,
-  Cpu, Camera
+  Cpu, Camera, Save, ArrowLeft
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { db } from '../services/database';
@@ -26,6 +26,10 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+
+  // Estados para Controle de Formulários
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
 
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id: string; type: 'project' | 'certificate' | 'experience' | 'message' }>({
     isOpen: false,
@@ -76,6 +80,16 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
     }
   };
 
+  const handleOpenForm = (item?: any) => {
+    setEditingItem(item || null);
+    setIsFormOpen(true);
+  };
+
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
+    setEditingItem(null);
+  };
+
   const menuItems = [
     { id: 'overview', icon: LayoutDashboard, label: 'Geral' },
     { id: 'projects', icon: FileCode, label: 'Projetos' },
@@ -106,7 +120,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
       />
 
       {/* Sidebar */}
-      <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 hidden md:flex flex-col">
+      <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 hidden md:flex flex-col sticky top-0 h-screen">
         <div className="p-6 flex-grow">
           <div className="flex items-center gap-3 mb-8 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
             <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-600 flex-shrink-0 shadow-sm border border-white/20">
@@ -127,7 +141,10 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
             {menuItems.map(item => (
               <button
                 key={item.id}
-                onClick={() => setActiveMenu(item.id as any)}
+                onClick={() => {
+                  setActiveMenu(item.id as any);
+                  handleCloseForm();
+                }}
                 className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
                   activeMenu === item.id 
                     ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none' 
@@ -165,7 +182,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
           <div className="max-w-4xl mx-auto">
             {activeMenu === 'overview' && (
               <div className="animate-fadeIn">
-                <h2 className="text-3xl font-extrabold mb-8 text-slate-900 dark:text-white">Olá, {profile?.full_name?.split(' ')[0] || 'Admin'}</h2>
+                <h2 className="text-3xl font-extrabold mb-8 text-slate-900 dark:text-white">Geral</h2>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
                   <StatsCard label="Projetos" value={projects.length} icon={FileCode} color="blue" />
                   <StatsCard label="Certificados" value={certs.length} icon={Award} color="indigo" />
@@ -192,10 +209,32 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
               </div>
             )}
 
-            {activeMenu === 'projects' && <ProjectsManagement projects={projects} refresh={loadData} onDelete={(id) => setDeleteModal({ isOpen: true, id, type: 'project' })} />}
-            {activeMenu === 'certificates' && <CertificatesManagement certs={certs} refresh={loadData} onDelete={(id) => setDeleteModal({ isOpen: true, id, type: 'certificate' })} />}
+            {activeMenu === 'projects' && (
+              isFormOpen ? (
+                <ProjectForm item={editingItem} onCancel={handleCloseForm} onSave={loadData} />
+              ) : (
+                <ProjectsManagement projects={projects} onDelete={(id) => setDeleteModal({ isOpen: true, id, type: 'project' })} onEdit={handleOpenForm} onAdd={() => handleOpenForm()} />
+              )
+            )}
+
+            {activeMenu === 'certificates' && (
+              isFormOpen ? (
+                <CertificateForm item={editingItem} onCancel={handleCloseForm} onSave={loadData} />
+              ) : (
+                <CertificatesManagement certs={certs} onDelete={(id) => setDeleteModal({ isOpen: true, id, type: 'certificate' })} onAdd={() => handleOpenForm()} />
+              )
+            )}
+
             {activeMenu === 'messages' && <MessagesManager msgs={msgs} refresh={loadData} onDelete={(id) => setDeleteModal({ isOpen: true, id, type: 'message' })} />}
-            {activeMenu === 'experiences' && <ExperiencesManager exps={exps} refresh={loadData} onDelete={(id) => setDeleteModal({ isOpen: true, id, type: 'experience' })} />}
+            
+            {activeMenu === 'experiences' && (
+              isFormOpen ? (
+                <ExperienceForm item={editingItem} onCancel={handleCloseForm} onSave={loadData} />
+              ) : (
+                <ExperiencesManager exps={exps} onDelete={(id) => setDeleteModal({ isOpen: true, id, type: 'experience' })} onAdd={() => handleOpenForm()} />
+              )
+            )}
+
             {activeMenu === 'profile' && <ProfileManagement profile={profile} userId={user?.id || ''} refresh={loadData} />}
           </div>
         )}
@@ -204,37 +243,37 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   );
 };
 
-// Sub-componentes do Dashboard
+// --- COMPONENTES AUXILIARES ---
 
 const inputBaseClass = "w-full p-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none transition-all";
 
-/**
- * Componente para gerenciamento de projetos
- */
-const ProjectsManagement = ({ projects, onDelete }: { projects: Project[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => (
+// --- PROJETOS ---
+
+const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => (
   <div className="animate-fadeIn">
     <div className="flex justify-between items-center mb-6">
       <h3 className="text-xl font-bold text-slate-900 dark:text-white">Meus Projetos</h3>
-      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <button onClick={onAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
         <Plus size={18} /> Novo Projeto
       </button>
     </div>
     <div className="grid gap-4">
-      {projects.map(p => (
+      {projects.map((p: Project) => (
         <div key={p.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-              {p.image_url ? <img src={p.image_url} className="w-full h-full object-cover rounded-xl" alt="" /> : <ImageIcon size={20} />}
+            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 overflow-hidden">
+              {p.image_url ? <img src={p.image_url} className="w-full h-full object-cover" alt="" /> : <ImageIcon size={20} />}
             </div>
             <div>
               <p className="font-bold text-slate-900 dark:text-white">{p.title}</p>
               <p className="text-xs text-slate-500 flex items-center gap-1">
-                <Globe size={12} /> {p.live_url ? 'Público' : 'Privado'} • {p.views_count || 0} views
+                {p.featured && <span className="text-blue-600 font-bold mr-1">• Destaque</span>}
+                {p.views_count || 0} views
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={18} /></button>
+            <button onClick={() => onEdit(p)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={18} /></button>
             <button onClick={() => onDelete(p.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors"><Trash2 size={18} /></button>
           </div>
         </div>
@@ -243,19 +282,133 @@ const ProjectsManagement = ({ projects, onDelete }: { projects: Project[], refre
   </div>
 );
 
-/**
- * Componente para gerenciamento de certificados
- */
-const CertificatesManagement = ({ certs, onDelete }: { certs: Certificate[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => (
+const ProjectForm = ({ item, onCancel, onSave }: any) => {
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState<Partial<Project>>(item || {
+    title: '',
+    description: '',
+    technologies: [],
+    github_url: '',
+    live_url: '',
+    featured: false,
+    image_url: ''
+  });
+  const [techInput, setTechInput] = useState(item?.technologies?.join(', ') || '');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const dataToSave = {
+        ...formData,
+        technologies: techInput.split(',').map(t => t.trim()).filter(t => t !== '')
+      };
+
+      if (item?.id) {
+        await db.updateProject(item.id, dataToSave);
+      } else {
+        await db.createProject(dataToSave);
+      }
+      await onSave();
+      onCancel();
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setLoading(true);
+      const url = await db.uploadFile('projects', file);
+      setFormData({ ...formData, image_url: url });
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="text-xl font-bold text-slate-900 dark:text-white">{item ? 'Editar Projeto' : 'Novo Projeto'}</h3>
+        <button type="button" onClick={onCancel} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-4">
+           <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Título do Projeto</label>
+              <input required className={inputBaseClass} value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
+           </div>
+           <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Tecnologias (separadas por vírgula)</label>
+              <input className={inputBaseClass} value={techInput} onChange={e => setTechInput(e.target.value)} placeholder="React, Tailwind, Supabase..." />
+           </div>
+           <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Descrição Curta</label>
+              <textarea rows={4} required className={`${inputBaseClass} resize-none`} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+           </div>
+        </div>
+
+        <div className="space-y-4">
+           <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Banner do Projeto</label>
+              <div className="relative group cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl h-32 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500 transition-all">
+                {formData.image_url ? (
+                  <img src={formData.image_url} className="w-full h-full object-cover" alt="" />
+                ) : (
+                  <>
+                    <Camera size={24} className="text-slate-400 mb-2" />
+                    <span className="text-xs text-slate-400">Clique para enviar foto</span>
+                  </>
+                )}
+                <input type="file" accept="image/*" onChange={handleFileUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
+              </div>
+           </div>
+           <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-500 uppercase ml-1">GitHub URL</label>
+                <input className={inputBaseClass} value={formData.github_url || ''} onChange={e => setFormData({...formData, github_url: e.target.value})} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-500 uppercase ml-1">Live Demo URL</label>
+                <input className={inputBaseClass} value={formData.live_url || ''} onChange={e => setFormData({...formData, live_url: e.target.value})} />
+              </div>
+           </div>
+           <label className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl cursor-pointer">
+              <input type="checkbox" className="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" checked={formData.featured} onChange={e => setFormData({...formData, featured: e.target.checked})} />
+              <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Marcar como Projeto em Destaque</span>
+           </label>
+        </div>
+      </div>
+
+      <div className="flex gap-4 pt-4">
+        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 transition-all">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2">
+          {loading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <><Save size={18}/> Salvar Projeto</>}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// --- CERTIFICADOS ---
+
+const CertificatesManagement = ({ certs, onDelete, onAdd }: any) => (
   <div className="animate-fadeIn">
     <div className="flex justify-between items-center mb-6">
       <h3 className="text-xl font-bold text-slate-900 dark:text-white">Certificações</h3>
-      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <button onClick={onAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
         <Plus size={18} /> Adicionar
       </button>
     </div>
     <div className="grid gap-4">
-      {certs.map(c => (
+      {certs.map((c: Certificate) => (
         <div key={c.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-xl">
@@ -273,60 +426,92 @@ const CertificatesManagement = ({ certs, onDelete }: { certs: Certificate[], ref
   </div>
 );
 
-/**
- * Componente para gerenciamento de mensagens
- */
-const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => {
-  const handleToggleRead = async (id: string, currentRead: boolean) => {
-    if (!currentRead) {
-      await db.markMessageAsRead(id);
-      await refresh();
+const CertificateForm = ({ item, onCancel, onSave }: any) => {
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState<Partial<Certificate>>(item || {
+    name: '',
+    institution: '',
+    year: new Date().getFullYear(),
+    file_url: ''
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await db.createCertificate(formData);
+      await onSave();
+      onCancel();
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setLoading(true);
+      const url = await db.uploadFile('certificates', file);
+      setFormData({ ...formData, file_url: url });
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="animate-fadeIn">
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Mensagens Recebidas</h3>
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg mx-auto">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Adicionar Certificado</h3>
+      
       <div className="space-y-4">
-        {msgs.map(m => (
-          <div key={m.id} className={`p-6 rounded-3xl border transition-all ${m.read ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800' : 'bg-blue-50/30 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30 ring-1 ring-blue-100 dark:ring-blue-900/20'}`}>
-            <div className="flex justify-between items-start mb-4">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-xl ${m.read ? 'bg-slate-100 text-slate-400' : 'bg-blue-100 text-blue-600'}`}>
-                  <Mail size={18} />
-                </div>
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-white">{m.name}</p>
-                  <p className="text-xs text-slate-500">{m.email}</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                {!m.read && <button onClick={() => handleToggleRead(m.id, m.read)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"><Check size={18} /></button>}
-                <button onClick={() => onDelete(m.id)} className="p-2 text-slate-400 hover:text-red-600 rounded-lg transition-colors"><Trash2 size={18} /></button>
-              </div>
-            </div>
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">{m.subject}</p>
-            <p className="text-sm text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{m.content}</p>
+        <div className="space-y-2">
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Nome do Curso/Certificado</label>
+          <input required className={inputBaseClass} value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+        </div>
+        <div className="space-y-2">
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Instituição</label>
+          <input required className={inputBaseClass} value={formData.institution} onChange={e => setFormData({...formData, institution: e.target.value})} />
+        </div>
+        <div className="space-y-2">
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Ano de Conclusão</label>
+          <input type="number" required className={inputBaseClass} value={formData.year} onChange={e => setFormData({...formData, year: parseInt(e.target.value)})} />
+        </div>
+        <div className="space-y-2">
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Arquivo PDF/Imagem</label>
+          <div className="relative p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-between">
+            <span className="text-xs text-slate-500 truncate max-w-[200px]">{formData.file_url ? 'Arquivo enviado!' : 'Selecione o arquivo'}</span>
+            <input type="file" onChange={handleFileUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
+            <Upload size={18} className="text-blue-600" />
           </div>
-        ))}
+        </div>
       </div>
-    </div>
+
+      <div className="flex gap-4 pt-4">
+        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 font-bold border border-slate-200 rounded-xl">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50">
+          {loading ? 'Salvando...' : 'Adicionar'}
+        </button>
+      </div>
+    </form>
   );
 };
 
-/**
- * Componente para gerenciamento de experiências
- */
-const ExperiencesManager = ({ exps, onDelete }: { exps: Experience[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => (
+// --- EXPERIÊNCIAS ---
+
+const ExperiencesManager = ({ exps, onDelete, onAdd }: any) => (
   <div className="animate-fadeIn">
      <div className="flex justify-between items-center mb-6">
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Experiência Profissional/Acadêmica</h3>
-      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Experiência</h3>
+      <button onClick={onAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
         <Plus size={18} /> Adicionar
       </button>
     </div>
     <div className="grid gap-4">
-      {exps.map(e => (
+      {exps.map((e: Experience) => (
         <div key={e.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
           <div className="flex items-center gap-4">
             <div className={`p-3 rounded-xl ${e.type === 'trabalho' ? 'bg-blue-50 text-blue-600' : 'bg-green-50 text-green-600'}`}>
@@ -344,9 +529,126 @@ const ExperiencesManager = ({ exps, onDelete }: { exps: Experience[], refresh: (
   </div>
 );
 
-/**
- * Componente para gerenciamento de perfil
- */
+const ExperienceForm = ({ item, onCancel, onSave }: any) => {
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState<Partial<Experience>>(item || {
+    title: '',
+    company: '',
+    description: '',
+    start_date: '',
+    end_date: '',
+    type: 'trabalho'
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await db.createExperience(formData);
+      await onSave();
+      onCancel();
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Nova Experiência</h3>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Cargo / Título</label>
+            <input required className={inputBaseClass} value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Empresa / Instituição</label>
+            <input required className={inputBaseClass} value={formData.company} onChange={e => setFormData({...formData, company: e.target.value})} />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Tipo</label>
+            <select className={inputBaseClass} value={formData.type} onChange={e => setFormData({...formData, type: e.target.value as any})}>
+              <option value="trabalho">Trabalho</option>
+              <option value="academico">Acadêmico</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Início</label>
+              <input type="month" required className={inputBaseClass} value={formData.start_date} onChange={e => setFormData({...formData, start_date: e.target.value})} />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Fim (Vazio se atual)</label>
+              <input type="month" className={inputBaseClass} value={formData.end_date} onChange={e => setFormData({...formData, end_date: e.target.value})} />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Descrição das Atividades</label>
+            <textarea rows={4} className={`${inputBaseClass} resize-none`} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-4 pt-4">
+        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 font-bold border border-slate-200 rounded-xl">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50">
+          {loading ? 'Salvando...' : 'Salvar Experiência'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+// --- MENSAGENS E PERFIL (MANTIDOS COM PEQUENOS AJUSTES) ---
+
+const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => {
+  const handleToggleRead = async (id: string, currentRead: boolean) => {
+    if (!currentRead) {
+      await db.markMessageAsRead(id);
+      await refresh();
+    }
+  };
+
+  return (
+    <div className="animate-fadeIn">
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Mensagens Recebidas</h3>
+      <div className="space-y-4">
+        {msgs.length > 0 ? msgs.map(m => (
+          <div key={m.id} className={`p-6 rounded-3xl border transition-all ${m.read ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800' : 'bg-blue-50/30 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30 ring-1 ring-blue-100 dark:ring-blue-900/20'}`}>
+            <div className="flex justify-between items-start mb-4">
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-xl ${m.read ? 'bg-slate-100 text-slate-400' : 'bg-blue-100 text-blue-600'}`}>
+                  <Mail size={18} />
+                </div>
+                <div>
+                  <p className="font-bold text-slate-900 dark:text-white">{m.name}</p>
+                  <p className="text-xs text-slate-500">{m.email}</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                {!m.read && <button onClick={() => handleToggleRead(m.id, m.read)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors" title="Marcar como lida"><Check size={18} /></button>}
+                <button onClick={() => onDelete(m.id)} className="p-2 text-slate-400 hover:text-red-600 rounded-lg transition-colors"><Trash2 size={18} /></button>
+              </div>
+            </div>
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">{m.subject}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{m.content}</p>
+          </div>
+        )) : (
+          <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-400">
+            Nenhuma mensagem recebida ainda.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | null, userId: string, refresh: () => Promise<void> }) => {
   const [formData, setFormData] = useState<Partial<Profile>>({});
   const [loading, setLoading] = useState(false);
@@ -367,6 +669,20 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
     }
   };
 
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setLoading(true);
+      const url = await db.uploadFile('assets', file);
+      setFormData({ ...formData, avatar_url: url });
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} className="animate-fadeIn space-y-8 pb-12">
       <div className="flex justify-between items-center mb-6">
@@ -376,23 +692,40 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-         <div className="space-y-2">
-            <LabelWithInfo label="Nome Completo" info="Como seu nome aparecerá no site" />
-            <input className={inputBaseClass} value={formData.full_name || ''} onChange={e => setFormData({...formData, full_name: e.target.value})} />
-         </div>
-         <div className="space-y-2">
-            <LabelWithInfo label="Email de Contato" info="Email visível para visitantes" />
-            <input className={inputBaseClass} value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
-         </div>
-         <div className="space-y-2">
-            <LabelWithInfo label="Curso" info="Seu curso de graduação" />
-            <input className={inputBaseClass} value={formData.course || ''} onChange={e => setFormData({...formData, course: e.target.value})} />
-         </div>
-         <div className="space-y-2">
-            <LabelWithInfo label="Período" info="Semestre atual" />
-            <input className={inputBaseClass} value={formData.semester || ''} onChange={e => setFormData({...formData, semester: e.target.value})} />
-         </div>
+      <div className="flex flex-col md:flex-row gap-8 items-start">
+        <div className="relative group mx-auto md:mx-0">
+          <div className="w-32 h-32 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-xl">
+             {formData.avatar_url ? (
+               <img src={formData.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
+             ) : (
+               <div className="w-full h-full flex items-center justify-center text-slate-300"><UserCircle size={64}/></div>
+             )}
+          </div>
+          <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl cursor-pointer">
+             <Camera className="text-white" size={24} />
+             <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+          </label>
+          <p className="text-[10px] text-center text-slate-400 mt-2">Clique na foto para trocar</p>
+        </div>
+
+        <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+           <div className="space-y-2">
+              <LabelWithInfo label="Nome Completo" info="Como seu nome aparecerá no site" />
+              <input className={inputBaseClass} value={formData.full_name || ''} onChange={e => setFormData({...formData, full_name: e.target.value})} />
+           </div>
+           <div className="space-y-2">
+              <LabelWithInfo label="Email de Contato" info="Email visível para visitantes" />
+              <input className={inputBaseClass} value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
+           </div>
+           <div className="space-y-2">
+              <LabelWithInfo label="Curso" info="Seu curso de graduação" />
+              <input className={inputBaseClass} value={formData.course || ''} onChange={e => setFormData({...formData, course: e.target.value})} />
+           </div>
+           <div className="space-y-2">
+              <LabelWithInfo label="Período" info="Semestre atual" />
+              <input className={inputBaseClass} value={formData.semester || ''} onChange={e => setFormData({...formData, semester: e.target.value})} />
+           </div>
+        </div>
       </div>
 
       <div className="space-y-2">
