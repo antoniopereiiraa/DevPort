@@ -13,6 +13,21 @@
     <!-- Performance: Preconnect para imagens -->
     <link rel="preconnect" href="https://wwelkcehcwnudfaznntq.supabase.co">
 
+    <!-- Script de Prevenção de Flash de Tema (Crítico para UX Seamless) -->
+    <script>
+      (function() {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://antonio-dev-portfolio.netlify.app/" />

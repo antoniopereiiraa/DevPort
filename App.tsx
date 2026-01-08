@@ -14,29 +14,52 @@ import { Github, Linkedin, Mail } from 'lucide-react';
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('home');
+  
+  // Inicialização do estado baseada no que o script do head já aplicou ao documentElement
   const [isDark, setIsDark] = useState(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) return savedTheme === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return document.documentElement.classList.contains('dark');
   });
+
   const [user, setUser] = useState<AuthUser>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
-  // Monitorar tema do dispositivo em tempo real
+  // 1. Sincronização com o Sistema em Tempo Real
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     
-    const handleChange = (e: MediaQueryListEvent) => {
-      // Só sincroniza se o usuário não tiver definido uma preferência manual salva
+    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+      // Sincroniza automaticamente se o usuário não tiver uma preferência manual salva
       const manualTheme = localStorage.getItem('theme');
       if (!manualTheme) {
         setIsDark(e.matches);
       }
     };
 
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
+    mediaQuery.addEventListener('change', handleSystemThemeChange);
+    return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
   }, []);
+
+  // 2. Sincronização entre Abas (Cross-tab sync)
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'theme') {
+        setIsDark(e.newValue === 'dark');
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  // 3. Aplicação da classe no HTML ao mudar o estado
+  useEffect(() => {
+    const root = window.document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [isDark]);
 
   // Lógica de Roteamento via Hash (#)
   useEffect(() => {
@@ -80,15 +103,6 @@ const App: React.FC = () => {
       setLoadingAuth(false);
     }
   }, []);
-
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [isDark]);
 
   const toggleTheme = (val: boolean) => {
     setIsDark(val);

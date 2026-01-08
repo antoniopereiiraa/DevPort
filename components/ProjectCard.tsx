@@ -18,6 +18,23 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
     setError(false);
   }, [project.image_url]);
 
+  const handleExplore = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    
+    // Contabiliza a visualização no banco de dados
+    if (onView) {
+      onView(project.id);
+    }
+
+    // Abre o link em nova aba
+    const targetUrl = project.live_url || project.github_url;
+    if (targetUrl) {
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const hasLink = !!(project.live_url || project.github_url);
+
   return (
     <div className="group bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-1">
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-900">
@@ -83,10 +100,16 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
 
         <div className="pt-2 flex items-center justify-between border-t border-slate-50 dark:border-slate-700/50 mt-4">
           <button 
-            onClick={() => onView?.(project.id)}
-            className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-sm font-bold hover:gap-3 transition-all"
+            onClick={handleExplore}
+            disabled={!hasLink}
+            className={`flex items-center gap-2 text-sm font-bold transition-all ${
+              hasLink 
+                ? 'text-blue-600 dark:text-blue-400 hover:gap-3 cursor-pointer' 
+                : 'text-slate-400 cursor-not-allowed'
+            }`}
           >
-            Explorar projeto
+            {hasLink ? 'Explorar projeto' : 'Em breve'}
+            {hasLink && <ExternalLink size={14} />}
           </button>
           
           <div className="flex items-center gap-2">
