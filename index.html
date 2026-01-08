@@ -13,26 +13,22 @@
     <!-- Performance: Preconnect para imagens -->
     <link rel="preconnect" href="https://wwelkcehcwnudfaznntq.supabase.co">
 
-    <!-- Script de Prevenção de Flash de Tema (Versão Ultra-Resiliente) -->
+    <!-- Script de Prevenção de Flash de Tema (Suporte a Modo Sistema) -->
     <script>
       (function() {
-        const setTheme = (isDark) => {
-          if (isDark) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        };
+        const themeMode = localStorage.getItem('theme-mode') || 'system';
+        let isDark = false;
 
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'dark') {
-          setTheme(true);
-        } else if (savedTheme === 'light') {
-          setTheme(false);
+        if (themeMode === 'dark') {
+          isDark = true;
+        } else if (themeMode === 'system') {
+          isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        if (isDark) {
+          document.documentElement.classList.add('dark');
         } else {
-          // Se não houver preferência manual, segue o sistema
-          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          setTheme(systemDark);
+          document.documentElement.classList.remove('dark');
         }
       })();
     </script>

@@ -1,17 +1,20 @@
 
-import React, { useState } from 'react';
-import { Menu, X, Code2, Sun, Moon } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Menu, X, Code2, Sun, Moon, Laptop, ChevronDown } from 'lucide-react';
+import { ThemeMode } from '../App';
 
 interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  isDark: boolean;
-  setIsDark: (val: boolean) => void;
+  themeMode: ThemeMode;
+  setThemeMode: (val: ThemeMode) => void;
   isAdmin: boolean;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsDark, isAdmin }) => {
+const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, setThemeMode, isAdmin }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
 
   const navLinks = [
     { id: 'home', label: 'Início' },
@@ -28,6 +31,25 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsD
   };
 
   const isCurrentlyAdmin = activeTab === 'admin';
+
+  // Fechar menu de tema ao clicar fora
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(event.target as Node)) {
+        setIsThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const themeOptions = [
+    { id: 'light', label: 'Claro', icon: Sun },
+    { id: 'dark', label: 'Escuro', icon: Moon },
+    { id: 'system', label: 'Sistema', icon: Laptop },
+  ];
+
+  const CurrentThemeIcon = themeOptions.find(opt => opt.id === themeMode)?.icon || Laptop;
 
   return (
     <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
@@ -59,13 +81,39 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsD
             
             <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-2"></div>
             
-            <button
-              onClick={() => setIsDark(!isDark)}
-              className="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
-              title="Alternar Tema"
-            >
-              {isDark ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
+            {/* Seletor de Tema Desktop */}
+            <div className="relative" ref={themeMenuRef}>
+              <button
+                onClick={() => setIsThemeMenuOpen(!isThemeMenuOpen)}
+                className="flex items-center gap-2 p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                title="Trocar Tema"
+              >
+                <CurrentThemeIcon size={20} />
+                <ChevronDown size={14} className={`transition-transform ${isThemeMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isThemeMenuOpen && (
+                <div className="absolute right-0 mt-2 w-36 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 p-1 animate-scaleIn z-50">
+                  {themeOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      onClick={() => {
+                        setThemeMode(opt.id as ThemeMode);
+                        setIsThemeMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-bold transition-all ${
+                        themeMode === opt.id 
+                          ? 'bg-blue-600 text-white shadow-lg' 
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <opt.icon size={14} />
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {isAdmin && (
                <button
@@ -82,12 +130,21 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isDark, setIsD
           </div>
 
           <div className="md:hidden flex items-center gap-2">
-             <button
-              onClick={() => setIsDark(!isDark)}
-              className="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            {/* Tema Mobile Simples (Ciclo rápido) */}
+            <button
+              onClick={() => {
+                const modes: ThemeMode[] = ['light', 'dark', 'system'];
+                const next = modes[(modes.indexOf(themeMode) + 1) % modes.length];
+                setThemeMode(next);
+              }}
+              className="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5 border border-slate-100 dark:border-slate-800"
             >
-              {isDark ? <Sun size={18} /> : <Moon size={18} />}
+              <CurrentThemeIcon size={18} />
+              <span className="text-[10px] font-black uppercase tracking-tighter opacity-60">
+                {themeMode === 'system' ? 'Auto' : themeMode}
+              </span>
             </button>
+            
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="p-2 text-slate-600 dark:text-slate-300"

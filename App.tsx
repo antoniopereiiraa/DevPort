@@ -12,69 +12,69 @@ import { supabase, isSupabaseConfigured } from './lib/supabase';
 import { AuthUser } from './types';
 import { Github, Linkedin, Mail } from 'lucide-react';
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('home');
   
-  // Função auxiliar para obter o tema inicial de forma segura
-  const getInitialTheme = () => {
-    if (typeof window === 'undefined') return false;
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) return savedTheme === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  // Obtém o modo inicial do localStorage ou padrão 'system'
+  const getInitialMode = (): ThemeMode => {
+    if (typeof window === 'undefined') return 'system';
+    return (localStorage.getItem('theme-mode') as ThemeMode) || 'system';
   };
 
-  const [isDark, setIsDark] = useState(getInitialTheme);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialMode);
   const [user, setUser] = useState<AuthUser>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
-  // Efeito para aplicar a classe no documento e persistir a escolha
-  useEffect(() => {
+  // Função para aplicar o tema no DOM baseada no modo e no sistema
+  const applyTheme = useCallback((mode: ThemeMode) => {
     const root = window.document.documentElement;
+    let isDark = false;
+
+    if (mode === 'dark') {
+      isDark = true;
+    } else if (mode === 'system') {
+      isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
     if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
-  }, [isDark]);
+  }, []);
 
-  // Monitorar mudanças no sistema (Dark Mode do Celular/PC)
+  // Efeito principal de aplicação do tema
+  useEffect(() => {
+    applyTheme(themeMode);
+    localStorage.setItem('theme-mode', themeMode);
+  }, [themeMode, applyTheme]);
+
+  // Monitorar mudanças no sistema (Dark Mode do Celular/PC) em tempo real
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     
-    const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
-      // Só altera automaticamente se o usuário nunca tiver clicado no botão manualmente
-      const manualPref = localStorage.getItem('theme');
-      if (!manualPref) {
-        setIsDark(e.matches);
+    const handleSystemChange = () => {
+      if (themeMode === 'system') {
+        applyTheme('system');
       }
     };
 
-    // Suporte para navegadores antigos e novos
     if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange);
+      mediaQuery.addEventListener('change', handleSystemChange);
     } else {
-      mediaQuery.addListener(handleChange);
+      mediaQuery.addListener(handleSystemChange);
     }
 
     return () => {
       if (mediaQuery.removeEventListener) {
-        mediaQuery.removeEventListener('change', handleChange);
+        mediaQuery.removeEventListener('change', handleSystemChange);
       } else {
-        mediaQuery.removeListener(handleChange);
+        mediaQuery.removeListener(handleSystemChange);
       }
     };
-  }, []);
-
-  // Monitorar mudanças de localStorage (entre abas)
-  useEffect(() => {
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'theme') {
-        setIsDark(e.newValue === 'dark');
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+  }, [themeMode, applyTheme]);
 
   // Lógica de Roteamento via Hash (#)
   useEffect(() => {
@@ -120,11 +120,6 @@ const App: React.FC = () => {
     }
   }, []);
 
-  const toggleTheme = (val: boolean) => {
-    setIsDark(val);
-    localStorage.setItem('theme', val ? 'dark' : 'light');
-  };
-
   const renderContent = () => {
     if (activeTab === 'admin') {
       return user ? (
@@ -160,8 +155,8 @@ const App: React.FC = () => {
       <Navbar 
         activeTab={activeTab} 
         setActiveTab={(tab) => window.location.hash = `#/${tab}`} 
-        isDark={isDark} 
-        setIsDark={toggleTheme}
+        themeMode={themeMode} 
+        setThemeMode={setThemeMode}
         isAdmin={!!user}
       />
       
