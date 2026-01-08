@@ -5,7 +5,7 @@ import {
   Plus, Edit2, Trash2, Check, X, Upload, Home as HomeIcon, 
   AlertCircle, Mail, Briefcase, MessageSquare, Eye, ExternalLink, Globe,
   Info, Github as GithubIcon, Link as LinkIcon, Image as ImageIcon,
-  Cpu, Camera, Save, ArrowLeft
+  Cpu, Camera, Save, ArrowLeft, Menu
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { db } from '../services/database';
@@ -26,6 +26,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Estados para Controle de Formulários
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -83,6 +84,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   const handleOpenForm = (item?: any) => {
     setEditingItem(item || null);
     setIsFormOpen(true);
+    setIsMobileMenuOpen(false);
   };
 
   const handleCloseForm = () => {
@@ -99,8 +101,63 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
     { id: 'profile', icon: UserCircle, label: 'Meu Perfil' },
   ];
 
+  const SidebarContent = () => (
+    <>
+      <div className="p-6 flex-grow overflow-y-auto">
+        <div className="flex items-center gap-3 mb-8 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+          <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-600 flex-shrink-0 shadow-sm border border-white/20">
+             {profile?.avatar_url ? (
+               <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
+             ) : (
+               <div className="w-full h-full flex items-center justify-center text-white"><UserCircle size={24}/></div>
+             )}
+          </div>
+          <div className="overflow-hidden">
+             <p className="text-xs font-black text-slate-900 dark:text-white truncate">{profile?.full_name || 'Administrador'}</p>
+             <p className="text-[10px] text-slate-500 truncate">{user?.email}</p>
+          </div>
+        </div>
+
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 ml-1">Menu</p>
+        <nav className="space-y-1">
+          {menuItems.map(item => (
+            <button
+              key={item.id}
+              onClick={() => {
+                setActiveMenu(item.id as any);
+                handleCloseForm();
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                activeMenu === item.id 
+                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none' 
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <item.icon size={18} />
+                {item.label}
+              </div>
+              {item.badge ? (
+                <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">{item.badge}</span>
+              ) : null}
+            </button>
+          ))}
+        </nav>
+      </div>
+      <div className="p-6 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <button onClick={() => window.location.hash = '#/home'} className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm font-bold transition-all">
+          <HomeIcon size={18} /> Ver Site
+        </button>
+        <button onClick={() => setLogoutModalOpen(true)} className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl text-sm font-bold transition-all">
+          <LogOut size={18} /> Sair
+        </button>
+      </div>
+    </>
+  );
+
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300 relative">
       <ConfirmationModal
         isOpen={deleteModal.isOpen}
         title="Confirmar Exclusão"
@@ -119,85 +176,61 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
         isDanger={true}
       />
 
-      {/* Sidebar */}
-      <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 hidden md:flex flex-col sticky top-0 h-screen">
-        <div className="p-6 flex-grow">
-          <div className="flex items-center gap-3 mb-8 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
-            <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-600 flex-shrink-0 shadow-sm border border-white/20">
-               {profile?.avatar_url ? (
-                 <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
-               ) : (
-                 <div className="w-full h-full flex items-center justify-center text-white"><UserCircle size={24}/></div>
-               )}
-            </div>
-            <div className="overflow-hidden">
-               <p className="text-xs font-black text-slate-900 dark:text-white truncate">{profile?.full_name || 'Administrador'}</p>
-               <p className="text-[10px] text-slate-500 truncate">{user?.email}</p>
-            </div>
-          </div>
+      {/* Mobile Top Bar */}
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 z-40">
+        <div className="flex items-center gap-2">
+           <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xs">A</div>
+           <span className="font-bold text-sm text-slate-900 dark:text-white">Painel Admin</span>
+        </div>
+        <button 
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all"
+        >
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
 
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 ml-1">Menu</p>
-          <nav className="space-y-1">
-            {menuItems.map(item => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveMenu(item.id as any);
-                  handleCloseForm();
-                }}
-                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
-                  activeMenu === item.id 
-                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none' 
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <item.icon size={18} />
-                  {item.label}
-                </div>
-                {item.badge ? (
-                  <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">{item.badge}</span>
-                ) : null}
-              </button>
-            ))}
-          </nav>
-        </div>
-        <div className="p-6 border-t border-slate-100 dark:border-slate-800 space-y-2">
-          <button onClick={() => window.location.hash = '#/home'} className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm font-bold transition-all">
-            <HomeIcon size={18} /> Ver Site
-          </button>
-          <button onClick={() => setLogoutModalOpen(true)} className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl text-sm font-bold transition-all">
-            <LogOut size={18} /> Sair
-          </button>
-        </div>
+      {/* Sidebar Desktop */}
+      <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 hidden md:flex flex-col sticky top-0 h-screen">
+        <SidebarContent />
       </aside>
 
+      {/* Sidebar Mobile Overlay */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden animate-fadeIn">
+           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}></div>
+           <aside className="absolute top-0 left-0 bottom-0 w-72 bg-white dark:bg-slate-900 flex flex-col animate-slideInRight shadow-2xl">
+              <SidebarContent />
+           </aside>
+        </div>
+      )}
+
       {/* Main Content */}
-      <main className="flex-grow p-4 md:p-10 max-w-6xl overflow-y-auto h-screen scrollbar-hide">
+      <main className="flex-grow p-4 md:p-10 pt-20 md:pt-10 max-w-6xl overflow-x-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-64">
              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
         ) : (
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl mx-auto w-full">
             {activeMenu === 'overview' && (
               <div className="animate-fadeIn">
-                <h2 className="text-3xl font-extrabold mb-8 text-slate-900 dark:text-white">Geral</h2>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                <h2 className="text-2xl md:text-3xl font-extrabold mb-8 text-slate-900 dark:text-white">Geral</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
                   <StatsCard label="Projetos" value={projects.length} icon={FileCode} color="blue" />
-                  <StatsCard label="Certificados" value={certs.length} icon={Award} color="indigo" />
-                  <StatsCard label="Mensagens" value={msgs.length} icon={MessageSquare} color="green" />
-                  <StatsCard label="Visualizações" value={projects.reduce((acc, p) => acc + (p.views_count || 0), 0)} icon={Eye} color="orange" />
+                  <StatsCard label="Certs" value={certs.length} icon={Award} color="indigo" />
+                  <StatsCard label="Msgs" value={msgs.length} icon={MessageSquare} color="green" />
+                  <StatsCard label="Views" value={projects.reduce((acc, p) => acc + (p.views_count || 0), 0)} icon={Eye} color="orange" />
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800">
-                  <h3 className="text-xl font-bold mb-6 text-slate-900 dark:text-white">Mensagens Recentes</h3>
+                <div className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                  <h3 className="text-lg md:text-xl font-bold mb-6 text-slate-900 dark:text-white">Mensagens Recentes</h3>
                   <div className="space-y-4">
                     {msgs.length > 0 ? msgs.slice(0, 3).map(m => (
                       <div key={m.id} className={`p-4 rounded-2xl border ${m.read ? 'border-slate-100 dark:border-slate-800 opacity-60' : 'border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-900/10'}`}>
                           <div className="flex justify-between items-start">
-                            <span className="font-bold text-sm text-slate-900 dark:text-white">{m.name}</span>
-                            <span className="text-[10px] text-slate-400">{new Date(m.created_at).toLocaleDateString()}</span>
+                            <span className="font-bold text-sm text-slate-900 dark:text-white truncate max-w-[150px]">{m.name}</span>
+                            <span className="text-[10px] text-slate-400 whitespace-nowrap ml-2">{new Date(m.created_at).toLocaleDateString()}</span>
                           </div>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{m.content}</p>
                       </div>
@@ -245,36 +278,36 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
 
 // --- COMPONENTES AUXILIARES ---
 
-const inputBaseClass = "w-full p-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none transition-all";
+const inputBaseClass = "w-full p-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm";
 
 // --- PROJETOS ---
 
 const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => (
   <div className="animate-fadeIn">
-    <div className="flex justify-between items-center mb-6">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
       <h3 className="text-xl font-bold text-slate-900 dark:text-white">Meus Projetos</h3>
-      <button onClick={onAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none">
         <Plus size={18} /> Novo Projeto
       </button>
     </div>
-    <div className="grid gap-4">
+    <div className="grid gap-3">
       {projects.map((p: Project) => (
-        <div key={p.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 overflow-hidden">
-              {p.image_url ? <img src={p.image_url} className="w-full h-full object-cover" alt="" /> : <ImageIcon size={20} />}
+        <div key={p.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+          <div className="flex items-center gap-3 md:gap-4 overflow-hidden">
+            <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 flex-shrink-0 overflow-hidden">
+              {p.image_url ? <img src={p.image_url} className="w-full h-full object-cover" alt="" /> : <ImageIcon size={18} />}
             </div>
-            <div>
-              <p className="font-bold text-slate-900 dark:text-white">{p.title}</p>
-              <p className="text-xs text-slate-500 flex items-center gap-1">
+            <div className="overflow-hidden">
+              <p className="font-bold text-slate-900 dark:text-white truncate text-sm md:text-base">{p.title}</p>
+              <p className="text-[10px] md:text-xs text-slate-500 flex items-center gap-1">
                 {p.featured && <span className="text-blue-600 font-bold mr-1">• Destaque</span>}
                 {p.views_count || 0} views
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button onClick={() => onEdit(p)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={18} /></button>
-            <button onClick={() => onDelete(p.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors"><Trash2 size={18} /></button>
+          <div className="flex items-center gap-1 md:opacity-0 group-hover:opacity-100 transition-opacity ml-2">
+            <button onClick={() => onEdit(p)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
+            <button onClick={() => onDelete(p.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors"><Trash2 size={16} /></button>
           </div>
         </div>
       ))}
@@ -333,20 +366,20 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800">
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white">{item ? 'Editar Projeto' : 'Novo Projeto'}</h3>
+        <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">{item ? 'Editar Projeto' : 'Novo Projeto'}</h3>
         <button type="button" onClick={onCancel} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
            <div className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase ml-1">Título do Projeto</label>
               <input required className={inputBaseClass} value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
            </div>
            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Tecnologias (separadas por vírgula)</label>
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Tecnologias (vírgula)</label>
               <input className={inputBaseClass} value={techInput} onChange={e => setTechInput(e.target.value)} placeholder="React, Tailwind, Supabase..." />
            </div>
            <div className="space-y-2">
@@ -358,7 +391,7 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
         <div className="space-y-4">
            <div className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase ml-1">Banner do Projeto</label>
-              <div className="relative group cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl h-32 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500 transition-all">
+              <div className="relative group cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl h-36 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500 transition-all bg-slate-50 dark:bg-slate-800/50">
                 {formData.image_url ? (
                   <img src={formData.image_url} className="w-full h-full object-cover" alt="" />
                 ) : (
@@ -370,26 +403,26 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
                 <input type="file" accept="image/*" onChange={handleFileUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
               </div>
            </div>
-           <div className="grid grid-cols-2 gap-4">
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-500 uppercase ml-1">GitHub URL</label>
-                <input className={inputBaseClass} value={formData.github_url || ''} onChange={e => setFormData({...formData, github_url: e.target.value})} />
+                <input className={inputBaseClass} value={formData.github_url || ''} onChange={e => setFormData({...formData, github_url: e.target.value})} placeholder="https://github.com/..." />
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-500 uppercase ml-1">Live Demo URL</label>
-                <input className={inputBaseClass} value={formData.live_url || ''} onChange={e => setFormData({...formData, live_url: e.target.value})} />
+                <input className={inputBaseClass} value={formData.live_url || ''} onChange={e => setFormData({...formData, live_url: e.target.value})} placeholder="https://site.com/..." />
               </div>
            </div>
-           <label className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl cursor-pointer">
+           <label className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl cursor-pointer border border-slate-100 dark:border-slate-700">
               <input type="checkbox" className="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" checked={formData.featured} onChange={e => setFormData({...formData, featured: e.target.checked})} />
-              <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Marcar como Projeto em Destaque</span>
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Marcar como Destaque</span>
            </label>
         </div>
       </div>
 
-      <div className="flex gap-4 pt-4">
-        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 transition-all">Cancelar</button>
-        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2">
+      <div className="flex flex-col sm:flex-row gap-3 pt-4">
+        <button type="button" onClick={onCancel} className="w-full sm:flex-1 py-3.5 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm">Cancelar</button>
+        <button type="submit" disabled={loading} className="w-full sm:flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2 text-sm shadow-lg shadow-blue-100 dark:shadow-none">
           {loading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <><Save size={18}/> Salvar Projeto</>}
         </button>
       </div>
@@ -401,25 +434,25 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
 
 const CertificatesManagement = ({ certs, onDelete, onAdd }: any) => (
   <div className="animate-fadeIn">
-    <div className="flex justify-between items-center mb-6">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
       <h3 className="text-xl font-bold text-slate-900 dark:text-white">Certificações</h3>
-      <button onClick={onAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
         <Plus size={18} /> Adicionar
       </button>
     </div>
-    <div className="grid gap-4">
+    <div className="grid gap-3">
       {certs.map((c: Certificate) => (
-        <div key={c.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-xl">
-              <Award size={20} />
+        <div key={c.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="p-2.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-lg flex-shrink-0">
+              <Award size={18} />
             </div>
-            <div>
-              <p className="font-bold text-slate-900 dark:text-white">{c.name}</p>
-              <p className="text-xs text-slate-500">{c.institution} • {c.year}</p>
+            <div className="overflow-hidden">
+              <p className="font-bold text-slate-900 dark:text-white truncate text-sm">{c.name}</p>
+              <p className="text-[10px] text-slate-500 truncate">{c.institution} • {c.year}</p>
             </div>
           </div>
-          <button onClick={() => onDelete(c.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={18} /></button>
+          <button onClick={() => onDelete(c.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors ml-2"><Trash2 size={16} /></button>
         </div>
       ))}
     </div>
@@ -464,12 +497,12 @@ const CertificateForm = ({ item, onCancel, onSave }: any) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg mx-auto">
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Adicionar Certificado</h3>
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg mx-auto">
+      <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Adicionar Certificado</h3>
       
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Nome do Curso/Certificado</label>
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Nome do Certificado</label>
           <input required className={inputBaseClass} value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
         </div>
         <div className="space-y-2">
@@ -477,23 +510,23 @@ const CertificateForm = ({ item, onCancel, onSave }: any) => {
           <input required className={inputBaseClass} value={formData.institution} onChange={e => setFormData({...formData, institution: e.target.value})} />
         </div>
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Ano de Conclusão</label>
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Ano</label>
           <input type="number" required className={inputBaseClass} value={formData.year} onChange={e => setFormData({...formData, year: parseInt(e.target.value)})} />
         </div>
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Arquivo PDF/Imagem</label>
-          <div className="relative p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-between">
-            <span className="text-xs text-slate-500 truncate max-w-[200px]">{formData.file_url ? 'Arquivo enviado!' : 'Selecione o arquivo'}</span>
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Arquivo</label>
+          <div className="relative p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+            <span className="text-[10px] text-slate-500 truncate max-w-[150px]">{formData.file_url ? 'Arquivo OK!' : 'PDF ou Imagem'}</span>
             <input type="file" onChange={handleFileUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
-            <Upload size={18} className="text-blue-600" />
+            <Upload size={16} className="text-blue-600" />
           </div>
         </div>
       </div>
 
-      <div className="flex gap-4 pt-4">
-        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 font-bold border border-slate-200 rounded-xl">Cancelar</button>
-        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50">
-          {loading ? 'Salvando...' : 'Adicionar'}
+      <div className="flex gap-3 pt-4">
+        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl text-sm">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 text-sm">
+          {loading ? '...' : 'Adicionar'}
         </button>
       </div>
     </form>
@@ -504,25 +537,25 @@ const CertificateForm = ({ item, onCancel, onSave }: any) => {
 
 const ExperiencesManager = ({ exps, onDelete, onAdd }: any) => (
   <div className="animate-fadeIn">
-     <div className="flex justify-between items-center mb-6">
+     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
       <h3 className="text-xl font-bold text-slate-900 dark:text-white">Experiência</h3>
-      <button onClick={onAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
         <Plus size={18} /> Adicionar
       </button>
     </div>
-    <div className="grid gap-4">
+    <div className="grid gap-3">
       {exps.map((e: Experience) => (
-        <div key={e.id} className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
-          <div className="flex items-center gap-4">
-            <div className={`p-3 rounded-xl ${e.type === 'trabalho' ? 'bg-blue-50 text-blue-600' : 'bg-green-50 text-green-600'}`}>
-              <Briefcase size={20} />
+        <div key={e.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className={`p-2.5 rounded-lg flex-shrink-0 ${e.type === 'trabalho' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20' : 'bg-green-50 text-green-600 dark:bg-green-900/20'}`}>
+              <Briefcase size={18} />
             </div>
-            <div>
-              <p className="font-bold text-slate-900 dark:text-white">{e.title}</p>
-              <p className="text-xs text-slate-500">{e.company} • {e.start_date} - {e.end_date || 'Atual'}</p>
+            <div className="overflow-hidden">
+              <p className="font-bold text-slate-900 dark:text-white truncate text-sm">{e.title}</p>
+              <p className="text-[10px] text-slate-500 truncate">{e.company} • {e.start_date}</p>
             </div>
           </div>
-          <button onClick={() => onDelete(e.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"><Trash2 size={18} /></button>
+          <button onClick={() => onDelete(e.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors ml-2"><Trash2 size={16} /></button>
         </div>
       ))}
     </div>
@@ -555,17 +588,17 @@ const ExperienceForm = ({ item, onCancel, onSave }: any) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800">
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Nova Experiência</h3>
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800">
+      <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Nova Experiência</h3>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-500 uppercase ml-1">Cargo / Título</label>
             <input required className={inputBaseClass} value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Empresa / Instituição</label>
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Empresa</label>
             <input required className={inputBaseClass} value={formData.company} onChange={e => setFormData({...formData, company: e.target.value})} />
           </div>
           <div className="space-y-2">
@@ -584,28 +617,28 @@ const ExperienceForm = ({ item, onCancel, onSave }: any) => {
               <input type="month" required className={inputBaseClass} value={formData.start_date} onChange={e => setFormData({...formData, start_date: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Fim (Vazio se atual)</label>
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Fim</label>
               <input type="month" className={inputBaseClass} value={formData.end_date} onChange={e => setFormData({...formData, end_date: e.target.value})} />
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Descrição das Atividades</label>
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1">Descrição</label>
             <textarea rows={4} className={`${inputBaseClass} resize-none`} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
           </div>
         </div>
       </div>
 
-      <div className="flex gap-4 pt-4">
-        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 font-bold border border-slate-200 rounded-xl">Cancelar</button>
-        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50">
-          {loading ? 'Salvando...' : 'Salvar Experiência'}
+      <div className="flex flex-col sm:flex-row gap-3 pt-4">
+        <button type="button" onClick={onCancel} className="flex-1 py-3.5 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl text-sm">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 text-sm">
+          {loading ? '...' : 'Salvar Experiência'}
         </button>
       </div>
     </form>
   );
 };
 
-// --- MENSAGENS E PERFIL (MANTIDOS COM PEQUENOS AJUSTES) ---
+// --- MENSAGENS ---
 
 const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => {
   const handleToggleRead = async (id: string, currentRead: boolean) => {
@@ -620,27 +653,27 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
       <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Mensagens Recebidas</h3>
       <div className="space-y-4">
         {msgs.length > 0 ? msgs.map(m => (
-          <div key={m.id} className={`p-6 rounded-3xl border transition-all ${m.read ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800' : 'bg-blue-50/30 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30 ring-1 ring-blue-100 dark:ring-blue-900/20'}`}>
-            <div className="flex justify-between items-start mb-4">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-xl ${m.read ? 'bg-slate-100 text-slate-400' : 'bg-blue-100 text-blue-600'}`}>
-                  <Mail size={18} />
+          <div key={m.id} className={`p-4 md:p-6 rounded-2xl md:rounded-3xl border transition-all ${m.read ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800' : 'bg-blue-50/30 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30 ring-1 ring-blue-100 dark:ring-blue-900/20 shadow-sm'}`}>
+            <div className="flex justify-between items-start mb-4 overflow-hidden">
+              <div className="flex items-center gap-3 overflow-hidden">
+                <div className={`p-2 rounded-lg flex-shrink-0 ${m.read ? 'bg-slate-100 text-slate-400' : 'bg-blue-100 text-blue-600'}`}>
+                  <Mail size={16} />
                 </div>
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-white">{m.name}</p>
-                  <p className="text-xs text-slate-500">{m.email}</p>
+                <div className="overflow-hidden">
+                  <p className="font-bold text-slate-900 dark:text-white truncate text-sm">{m.name}</p>
+                  <p className="text-[10px] text-slate-500 truncate">{m.email}</p>
                 </div>
               </div>
-              <div className="flex gap-2">
-                {!m.read && <button onClick={() => handleToggleRead(m.id, m.read)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors" title="Marcar como lida"><Check size={18} /></button>}
-                <button onClick={() => onDelete(m.id)} className="p-2 text-slate-400 hover:text-red-600 rounded-lg transition-colors"><Trash2 size={18} /></button>
+              <div className="flex gap-1 ml-2">
+                {!m.read && <button onClick={() => handleToggleRead(m.id, m.read)} className="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors" title="Lida"><Check size={16} /></button>}
+                <button onClick={() => onDelete(m.id)} className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg transition-colors"><Trash2 size={16} /></button>
               </div>
             </div>
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">{m.subject}</p>
-            <p className="text-sm text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{m.content}</p>
+            <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 truncate">{m.subject}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400 whitespace-pre-wrap leading-relaxed">{m.content}</p>
           </div>
         )) : (
-          <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-400">
+          <div className="text-center py-16 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-400 text-sm">
             Nenhuma mensagem recebida ainda.
           </div>
         )}
@@ -648,6 +681,8 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
     </div>
   );
 };
+
+// --- PERFIL ---
 
 const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | null, userId: string, refresh: () => Promise<void> }) => {
   const [formData, setFormData] = useState<Partial<Profile>>({});
@@ -684,70 +719,69 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-8 pb-12">
-      <div className="flex justify-between items-center mb-6">
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 md:space-y-8 pb-12">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <h3 className="text-xl font-bold text-slate-900 dark:text-white">Configurações do Perfil</h3>
-        <button type="submit" disabled={loading} className="px-6 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 disabled:opacity-50 shadow-lg shadow-blue-100 dark:shadow-none">
+        <button type="submit" disabled={loading} className="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 disabled:opacity-50 shadow-lg shadow-blue-100 dark:shadow-none text-sm transition-all">
           {loading ? 'Salvando...' : 'Salvar Alterações'}
         </button>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-8 items-start">
-        <div className="relative group mx-auto md:mx-0">
-          <div className="w-32 h-32 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-xl">
+      <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-start bg-white dark:bg-slate-900 p-6 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="relative group">
+          <div className="w-28 h-28 md:w-32 md:h-32 rounded-2xl md:rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-lg">
              {formData.avatar_url ? (
                <img src={formData.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
              ) : (
-               <div className="w-full h-full flex items-center justify-center text-slate-300"><UserCircle size={64}/></div>
+               <div className="w-full h-full flex items-center justify-center text-slate-300"><UserCircle size={48}/></div>
              )}
           </div>
-          <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl cursor-pointer">
-             <Camera className="text-white" size={24} />
+          <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl md:rounded-3xl cursor-pointer">
+             <Camera className="text-white" size={20} />
              <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
           </label>
-          <p className="text-[10px] text-center text-slate-400 mt-2">Clique na foto para trocar</p>
         </div>
 
-        <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-           <div className="space-y-2">
-              <LabelWithInfo label="Nome Completo" info="Como seu nome aparecerá no site" />
+        <div className="flex-grow grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+           <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Nome Completo</label>
               <input className={inputBaseClass} value={formData.full_name || ''} onChange={e => setFormData({...formData, full_name: e.target.value})} />
            </div>
-           <div className="space-y-2">
-              <LabelWithInfo label="Email de Contato" info="Email visível para visitantes" />
+           <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Email Público</label>
               <input className={inputBaseClass} value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
            </div>
-           <div className="space-y-2">
-              <LabelWithInfo label="Curso" info="Seu curso de graduação" />
+           <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Curso</label>
               <input className={inputBaseClass} value={formData.course || ''} onChange={e => setFormData({...formData, course: e.target.value})} />
            </div>
-           <div className="space-y-2">
-              <LabelWithInfo label="Período" info="Semestre atual" />
+           <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Semestre</label>
               <input className={inputBaseClass} value={formData.semester || ''} onChange={e => setFormData({...formData, semester: e.target.value})} />
            </div>
         </div>
       </div>
 
-      <div className="space-y-2">
-        <LabelWithInfo label="Sobre Mim" info="Texto principal da seção 'Sobre'" />
+      <div className="space-y-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Sobre Mim</label>
         <textarea 
-          className={`${inputBaseClass} min-h-[160px] resize-none`} 
+          className={`${inputBaseClass} min-h-[120px] resize-none leading-relaxed`} 
           value={formData.about_text || ''} 
           onChange={e => setFormData({...formData, about_text: e.target.value})}
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-         <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1 flex items-center gap-2"><GithubIcon size={14}/> GitHub</label>
-            <input className={inputBaseClass} value={formData.github || ''} onChange={e => setFormData({...formData, github: e.target.value})} placeholder="https://github.com/..." />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+         <div className="space-y-1.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <label className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-2"><GithubIcon size={12}/> GitHub</label>
+            <input className={inputBaseClass} value={formData.github || ''} onChange={e => setFormData({...formData, github: e.target.value})} placeholder="URL" />
          </div>
-         <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1 flex items-center gap-2"><Globe size={14}/> LinkedIn</label>
-            <input className={inputBaseClass} value={formData.linkedin || ''} onChange={e => setFormData({...formData, linkedin: e.target.value})} placeholder="https://linkedin.com/in/..." />
+         <div className="space-y-1.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <label className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-2"><Globe size={12}/> LinkedIn</label>
+            <input className={inputBaseClass} value={formData.linkedin || ''} onChange={e => setFormData({...formData, linkedin: e.target.value})} placeholder="URL" />
          </div>
-         <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 ml-1 flex items-center gap-2"><LinkIcon size={14}/> WhatsApp</label>
+         <div className="space-y-1.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <label className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-2"><LinkIcon size={12}/> WhatsApp</label>
             <input className={inputBaseClass} value={formData.whatsapp || ''} onChange={e => setFormData({...formData, whatsapp: e.target.value})} placeholder="+55..." />
          </div>
       </div>
@@ -763,10 +797,10 @@ const StatsCard = ({ label, value, icon: Icon, color }: any) => {
     orange: 'bg-orange-50 text-orange-600 border-orange-100 dark:bg-orange-900/10 dark:text-orange-400 dark:border-orange-900/20',
   };
   return (
-    <div className={`p-6 rounded-3xl border shadow-sm ${colors[color]} transition-colors`}>
-      <Icon size={24} className="mb-4" />
-      <p className="text-3xl font-black">{value}</p>
-      <p className="text-xs font-bold uppercase tracking-widest opacity-70">{label}</p>
+    <div className={`p-4 md:p-6 rounded-2xl md:rounded-3xl border shadow-sm ${colors[color]} transition-colors flex flex-col items-center text-center sm:items-start sm:text-left`}>
+      <Icon size={20} className="mb-2 md:mb-4" />
+      <p className="text-xl md:text-3xl font-black truncate w-full">{value}</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest opacity-70 truncate w-full">{label}</p>
     </div>
   );
 };

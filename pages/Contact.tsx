@@ -25,111 +25,121 @@ const Contact: React.FC = () => {
   };
 
   return (
-    <div className="py-16 max-w-5xl mx-auto px-4 animate-fadeIn">
-      <div className="text-center mb-16">
-        <h2 className="text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Entre em Contato</h2>
-        <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-          Tem algum projeto em mente, uma dúvida ou quer apenas dizer um "oi"? Sinta-se à vontade para me enviar uma mensagem!
+    <div className="py-12 md:py-16 max-w-5xl mx-auto px-4 animate-fadeIn">
+      <div className="text-center mb-10 md:mb-16 px-2">
+        <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Entre em Contato</h2>
+        <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+          Tem algum projeto em mente, uma dúvida ou quer apenas trocar uma ideia? Mande uma mensagem!
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12">
         {/* Info lateral */}
-        <div className="md:col-span-4 space-y-8">
-          <div className="bg-blue-600 rounded-3xl p-8 text-white shadow-xl shadow-blue-200 dark:shadow-none">
-            <h3 className="text-xl font-bold mb-4">Informações</h3>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-white/20 rounded-lg"><Mail size={20}/></div>
-                <span className="text-sm">contato@exemplo.com</span>
+        <div className="lg:col-span-4 order-2 lg:order-1 space-y-6 md:space-y-8">
+          <div className="bg-blue-600 rounded-2xl md:rounded-3xl p-6 md:p-8 text-white shadow-xl shadow-blue-100 dark:shadow-none">
+            <h3 className="text-lg md:text-xl font-bold mb-6">Contatos Diretos</h3>
+            <div className="space-y-4 md:space-y-6">
+              <div className="flex items-center gap-4">
+                <div className="p-2.5 bg-white/20 rounded-xl flex-shrink-0"><Mail size={18}/></div>
+                <div className="overflow-hidden">
+                   <p className="text-[10px] uppercase font-black opacity-60">E-mail</p>
+                   <p className="text-sm font-bold truncate">antonio@exemplo.com</p>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-white/20 rounded-lg"><MessageSquare size={20}/></div>
-                <span className="text-sm">Disponível para freelance</span>
+              <div className="flex items-center gap-4">
+                <div className="p-2.5 bg-white/20 rounded-xl flex-shrink-0"><MessageSquare size={18}/></div>
+                <div className="overflow-hidden">
+                   <p className="text-[10px] uppercase font-black opacity-60">Status</p>
+                   <p className="text-sm font-bold">Disponível para Projetos</p>
+                </div>
               </div>
             </div>
             <div className="flex gap-4 mt-8 pt-8 border-t border-white/20">
-              <a href="#" className="hover:scale-110 transition-transform"><Github size={24}/></a>
-              <a href="#" className="hover:scale-110 transition-transform"><Linkedin size={24}/></a>
+              <a href="#" className="p-2 hover:bg-white/10 rounded-lg transition-all"><Github size={24}/></a>
+              <a href="#" className="p-2 hover:bg-white/10 rounded-lg transition-all"><Linkedin size={24}/></a>
             </div>
           </div>
 
-          <div className="p-6 bg-slate-100 dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
-            <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">
-              Responderei sua mensagem o mais rápido possível, geralmente em menos de 24 horas.
+          <div className="p-5 md:p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+              Costumo responder em até 24 horas úteis. Para urgências, prefira as redes sociais.
             </p>
           </div>
         </div>
 
         {/* Formulário */}
-        <div className="md:col-span-8">
-          <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-5">
+        <div className="lg:col-span-8 order-1 lg:order-2">
+          <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-5 md:space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Seu Nome</label>
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">Seu Nome</label>
                 <input 
                   required 
-                  className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white"
+                  className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white text-sm"
                   value={formData.name}
                   onChange={e => setFormData({...formData, name: e.target.value})}
+                  placeholder="Ex: João Silva"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">E-mail</label>
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">E-mail</label>
                 <input 
                   type="email" 
                   required 
-                  className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white"
+                  className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white text-sm"
                   value={formData.email}
                   onChange={e => setFormData({...formData, email: e.target.value})}
+                  placeholder="joao@email.com"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Assunto</label>
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">Assunto</label>
               <input 
                 required 
-                className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white"
+                className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white text-sm"
                 value={formData.subject}
                 onChange={e => setFormData({...formData, subject: e.target.value})}
+                placeholder="Ex: Proposta de Freelance"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Mensagem</label>
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">Sua Mensagem</label>
               <textarea 
                 required 
                 rows={5}
-                className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white resize-none"
+                className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white resize-none text-sm"
                 value={formData.content}
                 onChange={e => setFormData({...formData, content: e.target.value})}
+                placeholder="Como posso te ajudar?"
               />
             </div>
 
             <button 
               type="submit" 
               disabled={loading}
-              className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl font-bold flex items-center justify-center gap-3 transition-all shadow-lg shadow-blue-100 dark:shadow-none"
+              className="w-full py-4 md:py-5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl font-black text-sm md:text-base flex items-center justify-center gap-3 transition-all shadow-lg shadow-blue-50 dark:shadow-none uppercase tracking-widest active:scale-95"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <>
                   <Send size={18} />
-                  Enviar Mensagem
+                  Enviar agora
                 </>
               )}
             </button>
 
             {status === 'success' && (
-              <div className="p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl flex items-center gap-3 font-medium animate-fadeIn">
-                <CheckCircle size={20} />
-                Mensagem enviada com sucesso! Obrigado pelo contato.
+              <div className="p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl flex items-center gap-3 text-xs md:text-sm font-bold animate-fadeIn border border-green-100 dark:border-green-900/30">
+                <CheckCircle size={18} />
+                Enviado com sucesso!
               </div>
             )}
             {status === 'error' && (
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-xl flex items-center gap-3 font-medium animate-fadeIn">
-                <AlertCircle size={20} />
-                Ocorreu um erro ao enviar. Tente novamente ou use as redes sociais.
+              <div className="p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-xl flex items-center gap-3 text-xs md:text-sm font-bold animate-fadeIn border border-red-100 dark:border-red-900/30">
+                <AlertCircle size={18} />
+                Erro ao enviar. Tente novamente.
               </div>
             )}
           </form>
