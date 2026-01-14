@@ -2,6 +2,13 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { Project, Certificate, Profile, Experience, Message } from '../types';
 
+const handleSchemaError = (error: any) => {
+  if (error.code === 'PGRST204' || (error.message && error.message.includes('column') && error.message.includes('not found'))) {
+    throw new Error('A coluna "screenshots" não foi encontrada no banco. Execute no SQL Editor do Supabase: ALTER TABLE projects ADD COLUMN screenshots text[] DEFAULT \'{}\'; e depois NOTIFY pgrst, \'reload schema\';');
+  }
+  throw new Error(error.message || 'Erro inesperado no banco de dados');
+};
+
 export const db = {
   // --- Profile ---
   async getProfile() {
@@ -23,7 +30,6 @@ export const db = {
   },
 
   async updateProfile(id: string, updates: Partial<Profile>) {
-    // Removemos campos que não devem ser atualizados via formulário
     const { created_at, ...allowedUpdates } = updates as any;
     
     const cleanUpdates = Object.fromEntries(
@@ -37,11 +43,7 @@ export const db = {
       .single();
     
     if (error) {
-      console.error('Erro detalhado do Supabase:', error);
-      if (error.code === 'PGRST204') {
-        throw new Error('O banco de dados ainda não reconheceu as novas colunas. Por favor, execute "NOTIFY pgrst, \'reload schema\';" no SQL Editor do Supabase.');
-      }
-      throw new Error(error.message || 'Erro ao atualizar perfil');
+      handleSchemaError(error);
     }
     return data as Profile;
   },
@@ -67,13 +69,13 @@ export const db = {
 
   async createProject(project: any) {
     const { data, error } = await supabase.from('projects').insert(project).select().single();
-    if (error) throw new Error(error.message);
+    if (error) handleSchemaError(error);
     return data;
   },
 
   async updateProject(id: string, updates: any) {
     const { data, error } = await supabase.from('projects').update(updates).eq('id', id).select().single();
-    if (error) throw new Error(error.message);
+    if (error) handleSchemaError(error);
     return data;
   },
 
@@ -83,7 +85,6 @@ export const db = {
   },
 
   async incrementProjectViews(id: string) {
-    // Usamos rpc se possível, ou uma atualização simples
     const { data } = await supabase.from('projects').select('views_count').eq('id', id).single();
     if (data) {
       await supabase.from('projects').update({ views_count: (data.views_count || 0) + 1 }).eq('id', id);
