@@ -5,7 +5,7 @@ import {
   Plus, Edit2, Trash2, Check, X, Upload, Home as HomeIcon, 
   AlertCircle, Mail, Briefcase, MessageSquare, Eye, ExternalLink, Globe,
   Info, Github as GithubIcon, Link as LinkIcon, Image as ImageIcon,
-  Cpu, Camera, Save, ArrowLeft, Menu
+  Cpu, Camera, Save, ArrowLeft, Menu, Images
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { db } from '../services/database';
@@ -324,7 +324,8 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
     github_url: '',
     live_url: '',
     featured: false,
-    image_url: ''
+    image_url: '',
+    screenshots: []
   });
   const [techInput, setTechInput] = useState(item?.technologies?.join(', ') || '');
 
@@ -351,18 +352,36 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, isGallery = false) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
     try {
       setLoading(true);
-      const url = await db.uploadFile('projects', file);
-      setFormData({ ...formData, image_url: url });
+      if (isGallery) {
+        // Fix: Explicitly cast file to any/File to avoid "unknown" type error during mapping FileList elements
+        const uploadPromises = Array.from(files).map((file: any) => db.uploadFile('projects', file as File));
+        const urls = await Promise.all(uploadPromises);
+        setFormData({ 
+          ...formData, 
+          screenshots: [...(formData.screenshots || []), ...urls] 
+        });
+      } else {
+        // Fix: Explicitly cast files[0] to File to satisfy the db.uploadFile signature
+        const url = await db.uploadFile('projects', files[0] as File);
+        setFormData({ ...formData, image_url: url });
+      }
     } catch (err: any) {
       alert(err.message);
     } finally {
       setLoading(false);
     }
+  };
+
+  const removeScreenshot = (index: number) => {
+    const updated = [...(formData.screenshots || [])];
+    updated.splice(index, 1);
+    setFormData({ ...formData, screenshots: updated });
   };
 
   return (
@@ -383,26 +402,54 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
               <input className={inputBaseClass} value={techInput} onChange={e => setTechInput(e.target.value)} placeholder="React, Tailwind, Supabase..." />
            </div>
            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Descrição Curta</label>
-              <textarea rows={4} required className={`${inputBaseClass} resize-none`} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Descrição Detalhada</label>
+              <textarea rows={6} required className={`${inputBaseClass} resize-none`} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
            </div>
         </div>
 
         <div className="space-y-4">
            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Banner do Projeto</label>
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Banner Principal (Thumbnail)</label>
               <div className="relative group cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl h-36 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500 transition-all bg-slate-50 dark:bg-slate-800/50">
                 {formData.image_url ? (
                   <img src={formData.image_url} className="w-full h-full object-cover" alt="" />
                 ) : (
                   <>
                     <Camera size={24} className="text-slate-400 mb-2" />
-                    <span className="text-xs text-slate-400">Clique para enviar foto</span>
+                    <span className="text-xs text-slate-400">Banner principal</span>
                   </>
                 )}
-                <input type="file" accept="image/*" onChange={handleFileUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
+                <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, false)} className="absolute inset-0 opacity-0 cursor-pointer" />
               </div>
            </div>
+
+           {/* Screenshots Management */}
+           <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Capturas de Tela (Galeria)</label>
+              <div className="grid grid-cols-4 gap-2 mb-2">
+                {formData.screenshots?.map((url, idx) => (
+                  <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+                    <img src={url} className="w-full h-full object-cover" alt="" />
+                    <button 
+                      type="button" 
+                      onClick={() => removeScreenshot(idx)}
+                      className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X size={10} />
+                    </button>
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                       <button type="button" onClick={() => removeScreenshot(idx)} className="text-white"><Trash2 size={14}/></button>
+                    </div>
+                  </div>
+                ))}
+                <div className="relative aspect-square border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg flex items-center justify-center text-slate-400 hover:border-blue-500 hover:text-blue-500 transition-all cursor-pointer bg-slate-50 dark:bg-slate-800/50">
+                   <Plus size={20} />
+                   <input type="file" multiple accept="image/*" onChange={(e) => handleFileUpload(e, true)} className="absolute inset-0 opacity-0 cursor-pointer" />
+                </div>
+              </div>
+              <p className="text-[10px] text-slate-400 ml-1 italic">Para projetos privados, adicione telas de dashboard, login, etc.</p>
+           </div>
+
            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-500 uppercase ml-1">GitHub URL</label>
@@ -410,7 +457,7 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-500 uppercase ml-1">Live Demo URL</label>
-                <input className={inputBaseClass} value={formData.live_url || ''} onChange={e => setFormData({...formData, live_url: e.target.value})} placeholder="https://site.com/..." />
+                <input className={inputBaseClass} value={formData.live_url || ''} onChange={e => setFormData({...formData, live_url: e.target.value})} placeholder="Opcional se for privado" />
               </div>
            </div>
            <label className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl cursor-pointer border border-slate-100 dark:border-slate-700">
@@ -588,7 +635,7 @@ const ExperienceForm = ({ item, onCancel, onSave }: any) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800">
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-700">
       <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Nova Experiência</h3>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -804,17 +851,5 @@ const StatsCard = ({ label, value, icon: Icon, color }: any) => {
     </div>
   );
 };
-
-const LabelWithInfo = ({ label, info }: { label: string, info: string }) => (
-  <div className="flex items-center gap-2 mb-1.5 ml-1">
-    <label className="text-sm font-bold text-slate-700 dark:text-slate-300">{label}</label>
-    <div className="group relative">
-      <Info size={14} className="text-slate-400 cursor-help" />
-      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-900 text-white text-[10px] rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-        {info}
-      </div>
-    </div>
-  </div>
-);
 
 export default AdminDashboard;

@@ -1,17 +1,73 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Mail, Send, CheckCircle, AlertCircle, MessageSquare, Linkedin, Github } from 'lucide-react';
 import { db } from '../services/database';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', content: '' });
+  const [honeypot, setHoneypot] = useState(''); // Campo oculto para pegar bots
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'success' | 'error' | 'spam'>('idle');
+  const [emailError, setEmailError] = useState('');
+  const [startTime, setStartTime] = useState<number>(0);
+
+  useEffect(() => {
+    setStartTime(Date.now());
+  }, []);
+
+  const validateEmail = (email: string) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) return 'O email é obrigatório';
+    if (!re.test(email)) return 'Por favor, insira um email válido';
+    return '';
+  };
+
+  const isSpam = (data: typeof formData) => {
+    // 1. Check submission time (if less than 3 seconds, likely a bot)
+    const timeTaken = (Date.now() - startTime) / 1000;
+    if (timeTaken < 3) return true;
+
+    // 2. Honeypot check
+    if (honeypot.length > 0) return true;
+
+    // 3. Keyword check (Common spam patterns)
+    const spamKeywords = ['crypto', 'bitcoin', 'poker', 'casino', 'viagra', 'earn money', 'free prize', 'lottery'];
+    const lowerContent = data.content.toLowerCase();
+    const lowerSubject = data.subject.toLowerCase();
+    
+    return spamKeywords.some(keyword => lowerContent.includes(keyword) || lowerSubject.includes(keyword));
+  };
+
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setFormData({ ...formData, email: value });
+    if (emailError) setEmailError(validateEmail(value));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validação de email
+    const error = validateEmail(formData.email);
+    if (error) {
+      setEmailError(error);
+      return;
+    }
+
     setLoading(true);
     setStatus('idle');
+
+    // Filtro de Spam
+    if (isSpam(formData)) {
+      // Fingimos que enviou com sucesso para não dar feedback ao bot/spammer
+      setTimeout(() => {
+        setLoading(false);
+        setStatus('success');
+        setFormData({ name: '', email: '', subject: '', content: '' });
+      }, 1000);
+      return;
+    }
+
     try {
       await db.sendMessage(formData);
       setStatus('success');
@@ -70,6 +126,19 @@ const Contact: React.FC = () => {
         {/* Formulário */}
         <div className="lg:col-span-8 order-1 lg:order-2">
           <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-5 md:space-y-6">
+            
+            {/* Honeypot Field (Hidden from humans) */}
+            <div className="hidden" aria-hidden="true">
+              <input 
+                type="text" 
+                name="b_name" 
+                tabIndex={-1} 
+                value={honeypot} 
+                onChange={e => setHoneypot(e.target.value)} 
+                autoComplete="off"
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-2">
                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider ml-1">Seu Nome</label>
@@ -86,11 +155,13 @@ const Contact: React.FC = () => {
                 <input 
                   type="email" 
                   required 
-                  className="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white text-sm"
+                  className={`w-full p-4 bg-slate-50 dark:bg-slate-800 border ${emailError ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-200 dark:border-slate-700'} rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-900 dark:text-white text-sm`}
                   value={formData.email}
-                  onChange={e => setFormData({...formData, email: e.target.value})}
+                  onChange={handleEmailChange}
+                  onBlur={() => setEmailError(validateEmail(formData.email))}
                   placeholder="joao@email.com"
                 />
+                {emailError && <p className="text-[10px] text-red-500 font-bold ml-1 animate-fadeIn">{emailError}</p>}
               </div>
             </div>
             <div className="space-y-2">

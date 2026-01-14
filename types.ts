@@ -7,6 +7,7 @@ export interface Project {
   github_url: string | null;
   live_url: string | null;
   image_url: string | null;
+  screenshots?: string[]; // Array de URLs das capturas de tela
   featured: boolean;
   created_at: string;
   views_count?: number;
