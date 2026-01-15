@@ -81,7 +81,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
           <h1 className="text-3xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 dark:text-white mb-4 md:mb-6 tracking-tight animate-slideUp">
             Olá, eu sou <br className="sm:hidden" />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
-              {profile?.full_name?.split(' ')[0] || 'Seu Nome'}
+              {profile?.full_name || 'Seu Nome'}
             </span>
           </h1>
           

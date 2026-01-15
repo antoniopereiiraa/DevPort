@@ -35,8 +35,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
       {/* Container da Imagem */}
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-900 cursor-pointer" onClick={handleOpenDetails}>
         {!imageLoaded && !error && (
-          <div className="absolute inset-0 shimmer z-0 flex items-center justify-center">
-            <ImageIcon className="text-slate-300 dark:text-slate-700 animate-pulse" size={48} />
+          <div className="absolute inset-0 shimmer z-0 flex items-center justify-center bg-slate-100 dark:bg-slate-800">
+             <div className="w-16 h-16 rounded-full bg-slate-200/50 dark:bg-slate-700/30 flex items-center justify-center animate-pulse">
+                <ImageIcon className="text-slate-300 dark:text-slate-600" size={32} />
+             </div>
           </div>
         )}
 
@@ -77,7 +79,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
       {/* Conteúdo do Card */}
       <div className="p-6 space-y-4 flex flex-col flex-grow">
         <div className="flex-grow">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-blue-600 transition-colors mb-2">
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-blue-600 transition-colors mb-2">
             {project.title}
           </h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed h-[40px]">
