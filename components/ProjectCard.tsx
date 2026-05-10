@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { ExternalLink, Github, Image as ImageIcon, Info, ArrowRight } from 'lucide-react';
 import { Project } from '../types';
+import { getOptimizedUrl } from '../lib/imageUtils';
 
 interface ProjectCardProps {
   project: Project;
@@ -44,7 +45,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
 
         {project.image_url && !error ? (
           <img 
-            src={project.image_url} 
+            src={getOptimizedUrl(project.image_url, { width: 600, quality: 75 })} 
             alt={project.title}
             loading="lazy"
             onLoad={() => setImageLoaded(true)}

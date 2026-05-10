@@ -4,6 +4,7 @@ import { ArrowRight, Download, Code2, GraduationCap, Briefcase, User } from 'luc
 import { db } from '../services/database';
 import { Project, Profile, Certificate } from '../types';
 import ProjectCard from '../components/ProjectCard';
+import { getOptimizedUrl } from '../lib/imageUtils';
 
 interface HomeProps {
   setActiveTab: (tab: string) => void;
@@ -66,7 +67,13 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
           <div className="mb-6 md:mb-8 flex justify-center animate-scaleIn">
              <div className="w-20 h-20 md:w-32 md:h-32 rounded-2xl md:rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-xl relative">
                 {profile?.avatar_url ? (
-                  <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
+                  <img 
+                    src={getOptimizedUrl(profile.avatar_url, { width: 300, quality: 80 })} 
+                    className="w-full h-full object-cover" 
+                    alt="Avatar" 
+                    // @ts-ignore
+                    fetchPriority="high"
+                  />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-slate-300"><User size={40}/></div>
                 )}
@@ -118,7 +125,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
                 </div>
                 <div className="text-center sm:text-left">
                     <div className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">
-                      {loading ? '...' : stats.projects}
+                      {loading ? <div className="h-8 w-12 shimmer rounded-lg mb-1" /> : stats.projects}
                     </div>
                     <div className="text-[10px] md:text-sm text-slate-500 uppercase font-bold tracking-tight">Projetos</div>
                 </div>
@@ -129,7 +136,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
                 </div>
                 <div className="text-center sm:text-left">
                     <div className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">
-                      {loading ? '...' : stats.techs}
+                      {loading ? <div className="h-8 w-12 shimmer rounded-lg mb-1" /> : stats.techs}
                     </div>
                     <div className="text-[10px] md:text-sm text-slate-500 uppercase font-bold tracking-tight">Skills</div>
                 </div>
@@ -140,7 +147,7 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
                 </div>
                 <div className="text-center sm:text-left">
                     <div className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">
-                      {loading ? '...' : stats.certs}
+                      {loading ? <div className="h-8 w-12 shimmer rounded-lg mb-1" /> : stats.certs}
                     </div>
                     <div className="text-[10px] md:text-sm text-slate-500 uppercase font-bold tracking-tight">Certificados</div>
                 </div>

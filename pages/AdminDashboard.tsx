@@ -5,12 +5,14 @@ import {
   Plus, Edit2, Trash2, Check, X, Upload, Home as HomeIcon, 
   AlertCircle, Mail, Briefcase, MessageSquare, Eye, ExternalLink, Globe,
   Info, Github as GithubIcon, Link as LinkIcon, Image as ImageIcon,
-  Cpu, Camera, Save, ArrowLeft, Menu, Images
+  Cpu, Camera, Save, ArrowLeft, Menu, Images, Filter, Search,
+  Calendar, ArrowUpRight, MessageCircle, Clock, Trash
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { db } from '../services/database';
 import { Project, Certificate, Profile, AuthUser, Experience, Message } from '../types';
 import ConfirmationModal from '../components/ConfirmationModal';
+import { getOptimizedUrl } from '../lib/imageUtils';
 
 interface AdminDashboardProps {
   user: AuthUser;
@@ -107,7 +109,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
         <div className="flex items-center gap-3 mb-8 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
           <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-600 flex-shrink-0 shadow-sm border border-white/20">
              {profile?.avatar_url ? (
-               <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
+               <img src={getOptimizedUrl(profile.avatar_url, { width: 100, quality: 70 })} className="w-full h-full object-cover" alt="Avatar" />
              ) : (
                <div className="w-full h-full flex items-center justify-center text-white"><UserCircle size={24}/></div>
              )}
@@ -224,18 +226,29 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                  <h3 className="text-lg md:text-xl font-bold mb-6 text-slate-900 dark:text-white">Mensagens Recentes</h3>
+                  <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Mensagens Recentes</h3>
+                    <button 
+                      onClick={() => setActiveMenu('messages')}
+                      className="text-xs font-bold text-blue-600 hover:underline"
+                    >
+                      Ver todas
+                    </button>
+                  </div>
                   <div className="space-y-4">
                     {msgs.length > 0 ? msgs.slice(0, 3).map(m => (
-                      <div key={m.id} className={`p-4 rounded-2xl border ${m.read ? 'border-slate-100 dark:border-slate-800 opacity-60' : 'border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-900/10'}`}>
-                          <div className="flex justify-between items-start">
-                            <span className="font-bold text-sm text-slate-900 dark:text-white truncate max-w-[150px]">{m.name}</span>
-                            <span className="text-[10px] text-slate-400 whitespace-nowrap ml-2">{new Date(m.created_at).toLocaleDateString()}</span>
+                      <div key={m.id} className={`p-4 rounded-2xl border transition-all ${m.read ? 'border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30' : 'border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-900/10 shadow-sm'}`}>
+                          <div className="flex justify-between items-start mb-1">
+                            <span className={`font-black text-xs ${m.read ? 'text-slate-600 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}>{m.name}</span>
+                            <span className="text-[10px] text-slate-400 font-bold">{new Date(m.created_at).toLocaleDateString()}</span>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{m.content}</p>
+                          <p className={`text-[11px] font-bold mb-1 ${m.read ? 'text-slate-500' : 'text-blue-600'}`}>{m.subject}</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{m.content}</p>
                       </div>
                     )) : (
-                      <p className="text-slate-400 text-sm">Nenhuma mensagem recebida.</p>
+                      <div className="text-center py-6">
+                        <p className="text-slate-400 text-sm font-bold">Nenhuma mensagem recebida.</p>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -282,38 +295,102 @@ const inputBaseClass = "w-full p-3.5 bg-white dark:bg-slate-800 border border-sl
 
 // --- PROJETOS ---
 
-const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => (
-  <div className="animate-fadeIn">
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Meus Projetos</h3>
-      <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none">
-        <Plus size={18} /> Novo Projeto
-      </button>
-    </div>
-    <div className="grid gap-3">
-      {projects.map((p: Project) => (
-        <div key={p.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
-          <div className="flex items-center gap-3 md:gap-4 overflow-hidden">
-            <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 flex-shrink-0 overflow-hidden">
-              {p.image_url ? <img src={p.image_url} className="w-full h-full object-cover" alt="" /> : <ImageIcon size={18} />}
-            </div>
-            <div className="overflow-hidden">
-              <p className="font-bold text-slate-900 dark:text-white truncate text-sm md:text-base">{p.title}</p>
-              <p className="text-[10px] md:text-xs text-slate-500 flex items-center gap-1">
-                {p.featured && <span className="text-blue-600 font-bold mr-1">• Destaque</span>}
-                {p.views_count || 0} views
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1 md:opacity-0 group-hover:opacity-100 transition-opacity ml-2">
-            <button onClick={() => onEdit(p)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
-            <button onClick={() => onDelete(p.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors"><Trash2 size={16} /></button>
-          </div>
+// --- PROJETOS ---
+
+const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredProjects = projects.filter((p: Project) => 
+    p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.technologies.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  return (
+    <div className="animate-fadeIn space-y-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h3 className="text-2xl font-black text-slate-900 dark:text-white">Meus Projetos</h3>
+          <p className="text-xs text-slate-500 font-medium">Gerencie seu portfólio de projetos</p>
         </div>
-      ))}
+        <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none hover:scale-105 active:scale-95">
+          <Plus size={18} /> Novo Projeto
+        </button>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+        <input 
+          type="text"
+          placeholder="Pesquisar por título ou tecnologia..."
+          className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 transition-all shadow-sm"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+
+      <div className="grid gap-4">
+        {filteredProjects.length > 0 ? filteredProjects.map((p: Project) => (
+          <div key={p.id} className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between group hover:border-blue-200 dark:hover:border-blue-900/30 transition-all shadow-sm hover:shadow-md">
+            <div className="flex items-center gap-4 w-full overflow-hidden">
+              <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 flex-shrink-0 overflow-hidden border border-slate-100 dark:border-slate-700">
+                {p.image_url ? (
+                  <img 
+                    src={getOptimizedUrl(p.image_url, { width: 200, quality: 70 })} 
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
+                    alt="" 
+                  />
+                ) : <ImageIcon size={24} />}
+              </div>
+              <div className="overflow-hidden flex-grow">
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="font-black text-slate-900 dark:text-white truncate text-base">{p.title}</p>
+                  {p.featured && (
+                    <span className="bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-tighter">
+                      Destaque
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5 mb-1">
+                  {p.technologies.slice(0, 4).map(tech => (
+                    <span key={tech} className="text-[9px] font-bold text-slate-400 bg-slate-50 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-700">
+                      {tech}
+                    </span>
+                  ))}
+                  {p.technologies.length > 4 && <span className="text-[9px] text-slate-300">+{p.technologies.length - 4}</span>}
+                </div>
+                <p className="text-[10px] text-slate-400 flex items-center gap-1 font-bold">
+                  <Eye size={10} />
+                  {p.views_count || 0} visualizações
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 mt-4 sm:mt-0 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+              <button 
+                onClick={() => onEdit(p)} 
+                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-xs font-bold transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+              >
+                <Edit2 size={14} /> Editar
+              </button>
+              <button 
+                onClick={() => onDelete(p.id)} 
+                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          </div>
+        )) : (
+          <div className="flex flex-col items-center justify-center py-16 bg-slate-50/50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+            <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-600 mb-4">
+              <FileCode size={32} />
+            </div>
+            <p className="text-slate-500 dark:text-slate-400 font-bold text-sm">Nenhum projeto encontrado</p>
+          </div>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ProjectForm = ({ item, onCancel, onSave }: any) => {
   const [loading, setLoading] = useState(false);
@@ -688,43 +765,245 @@ const ExperienceForm = ({ item, onCancel, onSave }: any) => {
 // --- MENSAGENS ---
 
 const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh: () => Promise<void>, onDelete: (id: string) => void }) => {
+  const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
+  const [selectedMsg, setSelectedMsg] = useState<Message | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
   const handleToggleRead = async (id: string, currentRead: boolean) => {
     if (!currentRead) {
       await db.markMessageAsRead(id);
       await refresh();
+      // Atualiza a mensagem selecionada se estiver aberta
+      if (selectedMsg && selectedMsg.id === id) {
+        setSelectedMsg({ ...selectedMsg, read: true });
+      }
     }
   };
 
+  const filteredMsgs = msgs.filter(m => {
+    const matchesFilter = filter === 'all' ? true : filter === 'unread' ? !m.read : m.read;
+    const matchesSearch = searchQuery === '' ? true : 
+      m.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      m.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      m.content.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInMs = now.getTime() - date.getTime();
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
+    if (diffInDays === 0) {
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } else if (diffInDays === 1) {
+      return 'Ontem';
+    } else if (diffInDays < 7) {
+      return date.toLocaleDateString([], { weekday: 'short' });
+    }
+    return date.toLocaleDateString([], { day: '2-digit', month: '2-digit' });
+  };
+
+  const unreadCount = msgs.filter(m => !m.read).length;
+
   return (
-    <div className="animate-fadeIn">
-      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Mensagens Recebidas</h3>
-      <div className="space-y-4">
-        {msgs.length > 0 ? msgs.map(m => (
-          <div key={m.id} className={`p-4 md:p-6 rounded-2xl md:rounded-3xl border transition-all ${m.read ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800' : 'bg-blue-50/30 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30 ring-1 ring-blue-100 dark:ring-blue-900/20 shadow-sm'}`}>
-            <div className="flex justify-between items-start mb-4 overflow-hidden">
-              <div className="flex items-center gap-3 overflow-hidden">
-                <div className={`p-2 rounded-lg flex-shrink-0 ${m.read ? 'bg-slate-100 text-slate-400' : 'bg-blue-100 text-blue-600'}`}>
-                  <Mail size={16} />
+    <div className="animate-fadeIn space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+            Inbox
+            {unreadCount > 0 && (
+              <span className="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-bold">
+                {unreadCount} novas
+              </span>
+            )}
+          </h3>
+          <p className="text-xs text-slate-500 font-medium">Gerencie o contato dos seus visitantes</p>
+        </div>
+
+        <div className="flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl border border-slate-200 dark:border-slate-700 w-fit">
+          <button 
+            onClick={() => setFilter('all')}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'all' ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+          >
+            Todas
+          </button>
+          <button 
+            onClick={() => setFilter('unread')}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'unread' ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+          >
+            Não Lidas
+          </button>
+          <button 
+            onClick={() => setFilter('read')}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'read' ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+          >
+            Lidas
+          </button>
+        </div>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+        <input 
+          type="text"
+          placeholder="Pesquisar por nome, assunto ou mensagem..."
+          className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 transition-all shadow-sm"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+
+      <div className="grid gap-3">
+        {filteredMsgs.length > 0 ? filteredMsgs.map(m => (
+          <div 
+            key={m.id} 
+            onClick={() => {
+              setSelectedMsg(m);
+              handleToggleRead(m.id, m.read);
+            }}
+            className={`group p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden ${
+              m.read 
+                ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700' 
+                : 'bg-white dark:bg-slate-900 border-blue-200 dark:border-blue-900/30 ring-1 ring-blue-50 dark:ring-blue-900/10 shadow-md shadow-blue-500/5'
+            }`}
+          >
+            {!m.read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-600" />}
+            
+            <div className="flex items-center gap-4">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${m.read ? 'bg-slate-50 dark:bg-slate-800 text-slate-400' : 'bg-blue-50 dark:bg-blue-900/20 text-blue-600'}`}>
+                <UserCircle size={20} />
+              </div>
+              
+              <div className="flex-grow min-w-0">
+                <div className="flex justify-between items-center mb-0.5">
+                  <h4 className={`text-sm font-black truncate ${m.read ? 'text-slate-700 dark:text-slate-300' : 'text-slate-900 dark:text-white'}`}>
+                    {m.name}
+                  </h4>
+                  <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                    <Clock size={10} />
+                    {formatDate(m.created_at)}
+                  </span>
                 </div>
-                <div className="overflow-hidden">
-                  <p className="font-bold text-slate-900 dark:text-white truncate text-sm">{m.name}</p>
-                  <p className="text-[10px] text-slate-500 truncate">{m.email}</p>
+                <div className="flex items-center gap-2">
+                  <p className={`text-xs font-bold truncate max-w-[200px] ${m.read ? 'text-slate-500' : 'text-blue-600'}`}>
+                    {m.subject}
+                  </p>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 truncate">
+                    {m.content}
+                  </p>
                 </div>
               </div>
-              <div className="flex gap-1 ml-2">
-                {!m.read && <button onClick={() => handleToggleRead(m.id, m.read)} className="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors" title="Lida"><Check size={16} /></button>}
-                <button onClick={() => onDelete(m.id)} className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg transition-colors"><Trash2 size={16} /></button>
+
+              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(m.id);
+                  }}
+                  className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all"
+                >
+                  <Trash size={16} />
+                </button>
               </div>
             </div>
-            <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 truncate">{m.subject}</p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 whitespace-pre-wrap leading-relaxed">{m.content}</p>
           </div>
         )) : (
-          <div className="text-center py-16 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-400 text-sm">
-            Nenhuma mensagem recebida ainda.
+          <div className="flex flex-col items-center justify-center py-20 bg-slate-50/50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+            <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-600 mb-4">
+              <Mail size={32} />
+            </div>
+            <p className="text-slate-500 dark:text-slate-400 font-bold text-sm">Nenhuma mensagem encontrada</p>
+            <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-widest font-bold">Inbox vazia</p>
           </div>
         )}
       </div>
+
+      {/* Modal de Visualização da Mensagem */}
+      {selectedMsg && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setSelectedMsg(null)}></div>
+          <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-scaleIn">
+            {/* Header do Modal */}
+            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-600 rounded-xl text-white">
+                  <Mail size={18} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white">Detalhes da Mensagem</h3>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Recebida em {new Date(selectedMsg.created_at).toLocaleDateString()}</p>
+                </div>
+              </div>
+              <button onClick={() => setSelectedMsg(null)} className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Conteúdo do Modal */}
+            <div className="p-8 max-h-[70vh] overflow-y-auto">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-xl font-bold">
+                    {selectedMsg.name.charAt(0)}
+                  </div>
+                  <div>
+                    <h4 className="font-black text-slate-900 dark:text-white">{selectedMsg.name}</h4>
+                    <p className="text-xs text-blue-600 font-bold">{selectedMsg.email}</p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <a 
+                    href={`mailto:${selectedMsg.email}?subject=Re: ${selectedMsg.subject}`}
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none"
+                  >
+                    <ArrowUpRight size={14} />
+                    Responder
+                  </a>
+                  <button 
+                    onClick={() => {
+                      onDelete(selectedMsg.id);
+                      setSelectedMsg(null);
+                    }}
+                    className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
+                    title="Excluir"
+                  >
+                    <Trash size={18} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div>
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Assunto</label>
+                  <p className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+                    {selectedMsg.subject}
+                  </p>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Mensagem</label>
+                  <div className="p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed italic">
+                    "{selectedMsg.content}"
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer do Modal */}
+            <div className="px-8 py-6 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+              <button 
+                onClick={() => setSelectedMsg(null)}
+                className="px-6 py-2.5 text-slate-600 dark:text-slate-400 font-bold text-xs hover:bg-white dark:hover:bg-slate-700 rounded-xl transition-all"
+              >
+                Fechar Visualização
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -778,7 +1057,7 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
         <div className="relative group">
           <div className="w-28 h-28 md:w-32 md:h-32 rounded-2xl md:rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-lg">
              {formData.avatar_url ? (
-               <img src={formData.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
+               <img src={getOptimizedUrl(formData.avatar_url, { width: 300, quality: 80 })} className="w-full h-full object-cover" alt="Avatar" />
              ) : (
                <div className="w-full h-full flex items-center justify-center text-slate-300"><UserCircle size={48}/></div>
              )}
