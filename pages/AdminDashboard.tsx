@@ -756,7 +756,7 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
     if (!file) return;
     try {
       setLoading(true);
-      const url = await db.uploadFile('assets', file);
+      const url = await db.uploadFile('avatars', file);
       setFormData({ ...formData, avatar_url: url });
     } catch (err: any) {
       alert(err.message);
