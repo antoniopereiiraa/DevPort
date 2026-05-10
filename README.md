@@ -1,7 +1,4 @@
-<div align="center">
-  <img width="1200" alt="DevPort Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-  
-  # 🚀 DevPort - Portfólio Profissional
+# 🚀 DevPort - Portfólio Profissional
 
   [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
   [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
