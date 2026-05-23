@@ -12,6 +12,8 @@ import ProjectDetailView from './pages/ProjectDetailView';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import { AuthUser } from './types';
 import { Github, Linkedin, Mail } from 'lucide-react';
+import BackgroundDecor from './components/BackgroundDecor';
+import MobileBottomNav from './components/MobileBottomNav';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -24,13 +26,26 @@ const App: React.FC = () => {
 
   const applyTheme = useCallback((mode: ThemeMode) => {
     const root = window.document.documentElement;
-    let isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDark =
+      mode === 'dark' ||
+      (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
     root.classList.toggle('dark', isDark);
+    root.style.colorScheme = isDark ? 'dark' : 'light';
   }, []);
 
   useEffect(() => {
     applyTheme(themeMode);
     localStorage.setItem('theme-mode', themeMode);
+  }, [themeMode, applyTheme]);
+
+  useEffect(() => {
+    if (themeMode !== 'system') return;
+
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => applyTheme('system');
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, [themeMode, applyTheme]);
 
   useEffect(() => {
@@ -93,28 +108,37 @@ const App: React.FC = () => {
 
   if (loadingAuth) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900">
-        <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="mt-4 text-slate-600 dark:text-slate-400 font-medium text-sm">Validando acesso...</p>
+      <div className="h-screen w-screen flex flex-col items-center justify-center relative">
+        <BackgroundDecor />
+        <div className="glass-strong rounded-3xl p-10 flex flex-col items-center animate-scaleIn">
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+          <p className="mt-4 text-slate-600 dark:text-slate-400 font-medium text-sm">Validando acesso...</p>
+        </div>
       </div>
     );
   }
 
+  const showMobileBottomNav = !['admin'].includes(activeTab);
+
   return (
-    <div className="min-h-screen flex flex-col transition-colors duration-300">
+    <div className={`min-h-screen flex flex-col transition-colors duration-500 relative ${showMobileBottomNav ? 'has-mobile-bottom-nav' : ''}`}>
+      <BackgroundDecor />
       <Navbar activeTab={activeTab} setActiveTab={(tab) => window.location.hash = `#/${tab}`} themeMode={themeMode} setThemeMode={setThemeMode} isAdmin={!!user} />
-      <main className="flex-grow">{renderContent()}</main>
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-12">
+      <main className="flex-grow relative z-10">{renderContent()}</main>
+      {showMobileBottomNav && (
+        <MobileBottomNav activeTab={activeTab} setActiveTab={(tab) => { window.location.hash = `#/${tab}`; }} />
+      )}
+      <footer className="glass border-t border-slate-200/80 dark:border-white/5 py-12 md:py-12 pb-28 md:pb-12 relative z-10 mt-auto">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-8">
             <div className="text-left">
-              <h4 className="text-xl font-bold text-slate-900 dark:text-white">DevPort</h4>
+              <h4 className="text-xl font-bold text-gradient">DevPort</h4>
               <p className="text-slate-500 dark:text-slate-400 mt-1 max-w-sm">Estudante de Sistemas de Informação construindo o futuro, um código de cada vez.</p>
             </div>
-            <div className="flex items-center gap-4">
-              <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white transition-all"><Github size={20} /></a>
-              <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white transition-all"><Linkedin size={20} /></a>
-              <a href="#" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white transition-all"><Mail size={20} /></a>
+            <div className="flex items-center gap-3">
+              <a href="#" className="p-3 glass rounded-full text-slate-600 dark:text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-600 transition-all duration-300 hover:scale-110"><Github size={20} /></a>
+              <a href="#" className="p-3 glass rounded-full text-slate-600 dark:text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-600 transition-all duration-300 hover:scale-110"><Linkedin size={20} /></a>
+              <a href="#" className="p-3 glass rounded-full text-slate-600 dark:text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-600 transition-all duration-300 hover:scale-110"><Mail size={20} /></a>
             </div>
           </div>
           <p className="text-slate-400 text-sm">&copy; {new Date().getFullYear()} Desenvolvido com React, Supabase e Tailwind CSS.</p>

@@ -30,15 +30,17 @@ const About: React.FC = () => {
         
         {/* Profile Card */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden relative">
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-indigo-600"></div>
+          <div className="glass-card p-8 overflow-hidden relative animate-scaleIn">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 via-violet-600 to-cyan-500"></div>
             
-            <div className="w-32 h-32 mx-auto bg-slate-100 dark:bg-slate-700 rounded-3xl flex items-center justify-center text-slate-300 dark:text-slate-500 mb-6 overflow-hidden shadow-inner">
+            <div className="w-32 h-32 mx-auto avatar-ring mb-6">
+              <div className="w-full h-full rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-300 dark:text-slate-500 overflow-hidden">
                {profile?.avatar_url ? (
                  <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover animate-fadeIn" />
                ) : (
                  <User size={80} />
                )}
+              </div>
             </div>
             
             <div className="text-center space-y-2 mb-8">
@@ -68,11 +70,11 @@ const About: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-4 mt-8">
-               <a href={profile?.github || '#'} target="_blank" rel="noreferrer" className="p-3 bg-slate-100 dark:bg-slate-700 rounded-xl hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 transition-all">
+            <div className="flex items-center justify-center gap-3 mt-8">
+               <a href={profile?.github || '#'} target="_blank" rel="noreferrer" className="p-3 glass rounded-full hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 transition-all duration-300 hover:scale-110">
                   <Github size={20} />
                </a>
-               <a href={profile?.linkedin || '#'} target="_blank" rel="noreferrer" className="p-3 bg-slate-100 dark:bg-slate-700 rounded-xl hover:bg-blue-600 hover:text-white transition-all">
+               <a href={profile?.linkedin || '#'} target="_blank" rel="noreferrer" className="p-3 glass rounded-full hover:bg-blue-600 hover:text-white transition-all duration-300 hover:scale-110">
                   <Linkedin size={20} />
                </a>
             </div>
@@ -92,26 +94,26 @@ const About: React.FC = () => {
             </div>
           ) : (
             <>
-              <section>
-                <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
-                  <div className="w-10 h-1 bg-blue-600 rounded-full"></div>
+              <section className="animate-slideUp">
+                <h3 className="section-title mb-6 flex items-center">
+                  <span className="section-dot" />
                   Sobre Mim
                 </h3>
-                <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div className="glass-card p-8">
                   <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap">
                     {profile?.about_text || defaultAbout}
                   </p>
                 </div>
               </section>
 
-              <section>
-                <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
-                  <div className="w-10 h-1 bg-blue-600 rounded-full"></div>
+              <section className="animate-slideUp delay-200">
+                <h3 className="section-title mb-6 flex items-center">
+                  <span className="section-dot" />
                   Tecnologias & Skills
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {(profile?.technologies || ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'Tailwind', 'Git']).map(tech => (
-                    <div key={tech} className="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-center shadow-sm hover:border-blue-500 transition-colors group">
+                  {(profile?.technologies || ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'Tailwind', 'Git']).map((tech, i) => (
+                    <div key={tech} className="glass-card p-4 text-center group animate-scaleIn" style={{ animationDelay: `${i * 50}ms` }}>
                        <Cpu size={24} className="mx-auto mb-3 text-slate-400 group-hover:text-blue-600 transition-colors" />
                        <span className="text-slate-800 dark:text-slate-200 font-bold text-sm">{tech}</span>
                     </div>

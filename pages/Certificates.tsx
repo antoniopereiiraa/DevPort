@@ -24,8 +24,11 @@ const Certificates: React.FC = () => {
 
   return (
     <div className="py-16 max-w-5xl mx-auto px-4 animate-fadeIn">
-      <div className="text-center mb-16">
-        <h2 className="text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Certificações e Cursos</h2>
+      <div className="text-center mb-16 animate-slideUp">
+        <h2 className="section-title mb-4 flex items-center justify-center">
+          <span className="section-dot" />
+          Certificações e Cursos
+        </h2>
         <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
           Ao longo da graduação, busco constantemente expandir meus horizontes através de cursos complementares e especializações.
         </p>
@@ -40,7 +43,7 @@ const Certificates: React.FC = () => {
       ) : certs.length > 0 ? (
         <div className="grid gap-6">
           {certs.map(cert => (
-            <div key={cert.id} className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div key={cert.id} className="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 animate-scaleIn">
               <div className="flex items-start gap-5">
                 <div className="p-3 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
                   <Award size={32} />
@@ -65,7 +68,7 @@ const Certificates: React.FC = () => {
                   href={cert.file_url} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl text-sm font-bold hover:opacity-90 transition-all whitespace-nowrap"
+                  className="flex items-center justify-center gap-2 px-6 py-3 btn-primary !text-sm whitespace-nowrap"
                 >
                   Visualizar
                   <ExternalLink size={16} />

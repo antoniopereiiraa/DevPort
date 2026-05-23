@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, X, Code2, Sun, Moon, SunMoon, ChevronDown } from 'lucide-react';
+import { Code2, Sun, Moon, SunMoon, ChevronDown } from 'lucide-react';
 import { ThemeMode } from '../App';
 
 interface NavbarProps {
@@ -12,8 +12,8 @@ interface NavbarProps {
 }
 
 const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, setThemeMode, isAdmin }) => {
-  const [isOpen, setIsOpen] = useState(false);
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const themeMenuRef = useRef<HTMLDivElement>(null);
 
   const navLinks = [
@@ -26,13 +26,11 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
 
   const handleNavClick = (id: string) => {
     setActiveTab(id);
-    setIsOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const isCurrentlyAdmin = activeTab === 'admin';
 
-  // Fechar menu de tema ao clicar fora
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (themeMenuRef.current && !themeMenuRef.current.contains(event.target as Node)) {
@@ -41,6 +39,12 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const themeOptions = [
@@ -52,48 +56,45 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
   const CurrentThemeIcon = themeOptions.find(opt => opt.id === themeMode)?.icon || SunMoon;
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => handleNavClick('home')}>
-            <div className="p-2 bg-blue-600 rounded-lg text-white">
-              <Code2 size={24} />
+    <header className={`sticky top-0 z-50 transition-all duration-500 ${scrolled ? 'py-2' : 'py-3'}`}>
+      <nav className={`max-w-5xl mx-auto px-4 transition-all duration-500 ${scrolled ? 'glass-strong rounded-full shadow-lg' : 'glass rounded-2xl'}`}>
+        <div className="flex items-center justify-between h-14 px-2">
+          <div className="flex items-center gap-2.5 cursor-pointer group" onClick={() => handleNavClick('home')}>
+            <div className="p-2 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform duration-300">
+              <Code2 size={20} />
             </div>
-            <span className="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
-              DevPort
-            </span>
+            <span className="text-lg font-bold text-gradient hidden sm:block">DevPort</span>
           </div>
 
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => (
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
                   activeTab === link.id
-                    ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'nav-pill-active'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-white/5'
                 }`}
               >
                 {link.label}
               </button>
             ))}
-            
-            <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-2"></div>
-            
-            {/* Seletor de Tema Desktop */}
+
+            <div className="h-5 w-px bg-slate-200/80 dark:bg-slate-600/50 mx-2" />
+
             <div className="relative" ref={themeMenuRef}>
               <button
                 onClick={() => setIsThemeMenuOpen(!isThemeMenuOpen)}
-                className="flex items-center gap-2 p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors min-w-[40px] justify-center"
+                className="flex items-center gap-1.5 p-2 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-300"
                 title="Trocar Tema"
               >
-                <CurrentThemeIcon size={20} className="transition-all" />
-                <ChevronDown size={14} className={`transition-transform duration-300 ${isThemeMenuOpen ? 'rotate-180' : ''}`} />
+                <CurrentThemeIcon size={18} />
+                <ChevronDown size={12} className={`transition-transform duration-300 ${isThemeMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {isThemeMenuOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-700 p-1.5 animate-scaleIn z-50">
+                <div className="absolute right-0 mt-2 w-44 glass-strong rounded-2xl p-1.5 animate-scaleIn z-50">
                   {themeOptions.map((opt) => (
                     <button
                       key={opt.id}
@@ -101,13 +102,13 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
                         setThemeMode(opt.id as ThemeMode);
                         setIsThemeMenuOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-bold transition-all ${
-                        themeMode === opt.id 
-                          ? 'bg-blue-600 text-white shadow-lg' 
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
+                        themeMode === opt.id
+                          ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-md'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'
                       }`}
                     >
-                      <opt.icon size={16} />
+                      <opt.icon size={15} />
                       {opt.label}
                     </button>
                   ))}
@@ -116,72 +117,47 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
             </div>
 
             {isAdmin && (
-               <button
+              <button
                 onClick={() => handleNavClick('admin')}
-                className={`ml-2 px-3 py-1 rounded-full text-[10px] font-bold border ${
-                  isCurrentlyAdmin 
-                    ? 'bg-blue-600 text-white border-blue-600' 
-                    : 'text-blue-600 border-blue-600 hover:bg-blue-50'
+                className={`ml-1 px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all duration-300 ${
+                  isCurrentlyAdmin
+                    ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white border-transparent shadow-md'
+                    : 'text-blue-600 border-blue-500/40 hover:bg-blue-50 dark:hover:bg-blue-900/20'
                 }`}
               >
-                MODO ADMIN
+                ADMIN
               </button>
             )}
           </div>
 
           <div className="md:hidden flex items-center gap-2">
-            {/* Tema Mobile Simples (Ciclo rápido) */}
+            {isAdmin && (
+              <button
+                onClick={() => handleNavClick('admin')}
+                className={`px-2.5 py-1 rounded-full text-[9px] font-bold border transition-all duration-300 ${
+                  isCurrentlyAdmin
+                    ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white border-transparent'
+                    : 'text-blue-600 border-blue-500/40'
+                }`}
+              >
+                ADMIN
+              </button>
+            )}
             <button
               onClick={() => {
                 const modes: ThemeMode[] = ['light', 'dark', 'system'];
                 const next = modes[(modes.indexOf(themeMode) + 1) % modes.length];
                 setThemeMode(next);
               }}
-              className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 border border-slate-100 dark:border-slate-800 transition-all active:scale-90"
+              className="p-2 rounded-full glass text-slate-600 dark:text-slate-300 transition-all active:scale-90"
+              title="Trocar tema"
             >
-              <CurrentThemeIcon size={20} />
-              <span className="text-[10px] font-black uppercase tracking-tighter opacity-70">
-                {themeMode === 'system' ? 'Auto' : themeMode === 'light' ? 'Claro' : 'Escuro'}
-              </span>
-            </button>
-            
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 text-slate-600 dark:text-slate-300"
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
+              <CurrentThemeIcon size={18} />
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 pt-2 pb-3 space-y-1 animate-fadeIn">
-          {navLinks.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => handleNavClick(link.id)}
-              className={`block w-full text-left px-4 py-3 rounded-lg text-base font-medium ${
-                activeTab === link.id
-                  ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              {link.label}
-            </button>
-          ))}
-          {isAdmin && (
-             <button
-              onClick={() => handleNavClick('admin')}
-              className="block w-full text-left px-4 py-3 text-blue-600 font-bold"
-            >
-              Painel Administrativo
-            </button>
-          )}
-        </div>
-      )}
-    </nav>
+      </nav>
+    </header>
   );
 };
 

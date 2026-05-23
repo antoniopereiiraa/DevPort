@@ -55,7 +55,10 @@ const Projects: React.FC = () => {
   return (
     <div className="py-16 max-w-7xl mx-auto px-4 overflow-x-hidden">
       <div className="mb-12 text-center md:text-left animate-slideUp">
-        <h2 className="text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Meus Projetos</h2>
+        <h2 className="section-title mb-4 flex items-center justify-center md:justify-start">
+          <span className="section-dot" />
+          Meus Projetos
+        </h2>
         <p className="text-slate-600 dark:text-slate-400 max-w-2xl">
           Exploração de tecnologias, desafios acadêmicos e projetos pessoais desenvolvidos ao longo da minha jornada em Sistemas de Informação.
         </p>
@@ -69,7 +72,7 @@ const Projects: React.FC = () => {
             placeholder="Pesquisar projetos..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm hover:border-blue-300 dark:hover:border-blue-700"
+            className="w-full pl-12 pr-4 py-4 glass rounded-full focus:ring-2 focus:ring-blue-500/50 outline-none transition-all duration-300"
           />
         </div>
         
@@ -79,10 +82,10 @@ const Projects: React.FC = () => {
             <button
               key={tech}
               onClick={() => setSelectedTech(tech)}
-              className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all hover:scale-105 active:scale-95 ${
+              className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-300 hover:scale-105 active:scale-95 ${
                 selectedTech === tech
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                  ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-500/25'
+                  : 'glass text-slate-600 dark:text-slate-400 hover:border-blue-400/30'
               }`}
               style={{ animation: 'scaleIn 0.4s ease-out forwards', animationDelay: `${idx * 50}ms` }}
             >

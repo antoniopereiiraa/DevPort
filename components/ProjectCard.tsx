@@ -32,20 +32,19 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
   };
 
   return (
-    <div className="group bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col h-full">
-      {/* Container da Imagem */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-900 cursor-pointer" onClick={handleOpenDetails}>
+    <div className="group glass-card rounded-3xl overflow-hidden flex flex-col h-full">
+      <div className="relative aspect-[16/10] overflow-hidden bg-slate-100/50 dark:bg-slate-900/50 cursor-pointer" onClick={handleOpenDetails}>
         {!imageLoaded && !error && (
-          <div className="absolute inset-0 shimmer z-0 flex items-center justify-center bg-slate-100 dark:bg-slate-800">
-             <div className="w-16 h-16 rounded-full bg-slate-200/50 dark:bg-slate-700/30 flex items-center justify-center animate-pulse">
-                <ImageIcon className="text-slate-300 dark:text-slate-600" size={32} />
-             </div>
+          <div className="absolute inset-0 shimmer z-0 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full glass flex items-center justify-center animate-pulse">
+              <ImageIcon className="text-slate-300 dark:text-slate-600" size={32} />
+            </div>
           </div>
         )}
 
         {project.image_url && !error ? (
-          <img 
-            src={getOptimizedUrl(project.image_url, { width: 600, quality: 75 })} 
+          <img
+            src={getOptimizedUrl(project.image_url, { width: 600, quality: 75 })}
             alt={project.title}
             loading="lazy"
             onLoad={() => setImageLoaded(true)}
@@ -55,64 +54,61 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
             }`}
           />
         ) : (
-          <div className="flex flex-col items-center justify-center h-full text-slate-400 bg-slate-50 dark:bg-slate-900/50">
+          <div className="flex flex-col items-center justify-center h-full text-slate-400">
             <ImageIcon size={40} className="mb-2 opacity-20" />
-            <span className="text-xs font-medium opacity-40 uppercase tracking-widest">Sem Preview</span>
+            <span className="pill-tag opacity-60">Sem Preview</span>
           </div>
         )}
 
         {project.featured && (
           <div className="absolute top-4 left-4 z-10">
-            <span className="bg-blue-600/90 backdrop-blur-md text-white text-[10px] font-black px-3 py-1.5 rounded-lg shadow-xl uppercase tracking-tighter">
+            <span className="pill-badge text-[10px] !bg-blue-600/90 !text-white !border-blue-500/30 backdrop-blur-md shadow-lg">
               Destaque
             </span>
           </div>
         )}
 
-        {/* Overlay no Hover */}
-        <div className="absolute inset-0 bg-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
-          <div className="p-3 bg-white text-blue-600 rounded-full shadow-2xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-             <ArrowRight size={24} />
+        <div className="absolute inset-0 bg-gradient-to-t from-blue-600/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center pointer-events-none">
+          <div className="p-3 glass-strong rounded-full text-blue-600 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 shadow-xl">
+            <ArrowRight size={22} />
           </div>
         </div>
       </div>
-      
-      {/* Conteúdo do Card */}
+
       <div className="p-6 space-y-4 flex flex-col flex-grow">
         <div className="flex-grow">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-blue-600 transition-colors mb-2">
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-gradient transition-all duration-300 mb-2">
             {project.title}
           </h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed h-[40px]">
             {project.description}
           </p>
         </div>
-        
+
         <div className="flex flex-wrap gap-2">
           {project.technologies.slice(0, 3).map((tech) => (
-            <span key={tech} className="bg-slate-50 dark:bg-slate-700/40 text-slate-500 dark:text-slate-400 text-[9px] uppercase tracking-widest font-black px-2 py-1 rounded-md border border-slate-100 dark:border-slate-600/50">
+            <span key={tech} className="pill-tag">
               {tech}
             </span>
           ))}
           {project.technologies.length > 3 && (
-            <span className="text-[9px] text-slate-400 font-black self-center">+{project.technologies.length - 3}</span>
+            <span className="pill-tag opacity-60">+{project.technologies.length - 3}</span>
           )}
         </div>
 
-        {/* Ações */}
-        <div className="pt-4 flex items-center gap-2 border-t border-slate-100 dark:border-slate-700/50 mt-auto">
-          <button 
+        <div className="pt-4 flex items-center gap-2 border-t border-white/20 dark:border-white/5 mt-auto">
+          <button
             onClick={handleOpenDetails}
-            className="flex-grow flex items-center justify-center gap-2 py-3 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-100 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700"
+            className="flex-grow flex items-center justify-center gap-2 py-2.5 glass rounded-full text-xs font-bold uppercase tracking-wider hover:scale-[1.02] transition-all duration-300 text-slate-700 dark:text-slate-200"
           >
             <Info size={14} />
             Detalhes
           </button>
-          
+
           {project.live_url && (
-            <button 
+            <button
               onClick={handleOpenDemo}
-              className="flex-grow flex items-center justify-center gap-2 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-md shadow-blue-50 dark:shadow-none"
+              className="flex-grow flex items-center justify-center gap-2 py-2.5 btn-primary !py-2.5 !px-4 !text-xs !shadow-md"
             >
               <ExternalLink size={14} />
               Demo
@@ -120,12 +116,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
           )}
 
           {project.github_url && (
-            <a 
-              href={project.github_url} 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              href={project.github_url}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="p-3 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-600"
+              className="p-2.5 glass rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:scale-110 transition-all duration-300"
               title="GitHub"
             >
               <Github size={18} />
