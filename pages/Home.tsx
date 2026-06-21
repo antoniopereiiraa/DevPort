@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Download, Code2, GraduationCap, Briefcase, User, Sparkles } from 'lucide-react';
+import { ArrowRight, Download, Code2, GraduationCap, Briefcase, User } from 'lucide-react';
 import { db } from '../services/database';
 import { Project, Profile } from '../types';
 import ProjectCard from '../components/ProjectCard';
@@ -23,20 +23,19 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
   useEffect(() => {
     async function loadData() {
       try {
-        const [allProjects, allCerts, prof] = await Promise.all([
-          db.getProjects(),
-          db.getCertificates(),
+        const [featured, statsData, prof] = await Promise.all([
+          db.getFeaturedProjects(),
+          db.getStats(),
           db.getProfile()
         ]);
 
-        const featured = allProjects.filter(p => p.featured).slice(0, 3);
         setFeaturedProjects(featured);
         setProfile(prof || null);
 
         setStats({
-          projects: allProjects.length,
+          projects: statsData.projects,
           techs: prof?.technologies?.length || 0,
-          certs: allCerts.length
+          certs: statsData.certs
         });
 
       } catch (err: any) {
@@ -72,7 +71,6 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
           </div>
 
           <div className="pill-badge mb-6 animate-fadeIn mx-auto w-fit">
-            <Sparkles size={14} className="text-violet-500" />
             <GraduationCap size={14} />
             {profile?.course || 'Sistemas de Informação'} • {profile?.semester || '4º Período'}
           </div>

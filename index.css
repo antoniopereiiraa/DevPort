@@ -35,6 +35,18 @@
     @apply overflow-x-hidden text-slate-900 dark:text-slate-50 transition-colors duration-500;
   }
 
+  /* Bloqueio global de interação com imagens (previne salvar, arrastar, menu de contexto) */
+  img {
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+    user-drag: none;
+    -webkit-touch-callout: none; /* iOS Safari - bloqueia popup de salvar imagem */
+    user-select: none;
+    pointer-events: none; /* Faz o clique "atravessar" a imagem, impedindo botão direito de reconhecê-la */
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .blob,
     .animate-float,

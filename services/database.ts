@@ -59,12 +59,27 @@ export const db = {
   },
 
   async getFeaturedProjects() {
+    if (!isSupabaseConfigured) return [];
     const { data, error } = await supabase
       .from('projects')
       .select('*')
       .eq('featured', true)
       .limit(3);
     return (data || []) as Project[];
+  },
+
+  async getStats() {
+    if (!isSupabaseConfigured) return { projects: 0, certs: 0 };
+    
+    const [projectsRes, certsRes] = await Promise.all([
+      supabase.from('projects').select('*', { count: 'exact', head: true }),
+      supabase.from('certificates').select('*', { count: 'exact', head: true })
+    ]);
+
+    return {
+      projects: projectsRes.count || 0,
+      certs: certsRes.count || 0
+    };
   },
 
   async createProject(project: any) {
@@ -147,6 +162,10 @@ export const db = {
 
   // --- Storage ---
   async uploadFile(bucket: string, file: File) {
+    if (file.size > 1024 * 1024) {
+      throw new Error("A imagem deve ter no máximo 1MB. Por favor, comprima a imagem usando sites como TinyPNG antes de enviar.");
+    }
+
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error("Sessão expirada. Faça login novamente.");
 
