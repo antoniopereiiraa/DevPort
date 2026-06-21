@@ -14,6 +14,7 @@ import { AuthUser } from './types';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import BackgroundDecor from './components/BackgroundDecor';
 import MobileBottomNav from './components/MobileBottomNav';
+import Spotlight from './components/Spotlight';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -121,28 +122,23 @@ const App: React.FC = () => {
   const showMobileBottomNav = !['admin'].includes(activeTab);
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-500 relative ${showMobileBottomNav ? 'has-mobile-bottom-nav' : ''}`}>
+    <div className={`min-h-screen font-sans bg-[var(--page-bg)] transition-colors duration-500 relative ${activeTab !== 'admin' && activeTab !== 'project-details' ? 'has-mobile-bottom-nav' : ''}`}>
+      <Spotlight />
       <BackgroundDecor />
-      <Navbar activeTab={activeTab} setActiveTab={(tab) => window.location.hash = `#/${tab}`} themeMode={themeMode} setThemeMode={setThemeMode} isAdmin={!!user} />
-      <main className="flex-grow relative z-10">{renderContent()}</main>
+      
+      <div className="window-card w-full min-h-screen flex flex-col relative z-10 !rounded-none !border-none !shadow-none">
+        <div className="w-full max-w-7xl mx-auto flex flex-col flex-grow">
+          <Navbar activeTab={activeTab} setActiveTab={(tab) => window.location.hash = `#/${tab}`} themeMode={themeMode} setThemeMode={setThemeMode} isAdmin={!!user} />
+          <main className="flex-grow relative z-10 flex flex-col w-full">{renderContent()}</main>
+        </div>
+      </div>
+
       {showMobileBottomNav && (
         <MobileBottomNav activeTab={activeTab} setActiveTab={(tab) => { window.location.hash = `#/${tab}`; }} />
       )}
-      <footer className="glass border-t border-slate-200/80 dark:border-white/5 py-12 md:py-12 pb-28 md:pb-12 relative z-10 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-8">
-            <div className="text-left">
-              <h4 className="text-xl font-bold text-gradient">DevPort</h4>
-              <p className="text-slate-500 dark:text-slate-400 mt-1 max-w-sm">Estudante de Sistemas de Informação construindo o futuro, um código de cada vez.</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <a href="#" className="p-3 glass rounded-full text-slate-600 dark:text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-600 transition-all duration-300 hover:scale-110"><Github size={20} /></a>
-              <a href="#" className="p-3 glass rounded-full text-slate-600 dark:text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-600 transition-all duration-300 hover:scale-110"><Linkedin size={20} /></a>
-              <a href="#" className="p-3 glass rounded-full text-slate-600 dark:text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-600 transition-all duration-300 hover:scale-110"><Mail size={20} /></a>
-            </div>
-          </div>
-          <p className="text-slate-400 text-sm">&copy; {new Date().getFullYear()} Desenvolvido com React, Supabase e Tailwind CSS.</p>
-        </div>
+      
+      <footer className="w-full mt-auto py-6 relative z-10 text-center bg-[var(--window-bg)] border-t border-[var(--window-border)]">
+        <p className="text-slate-400 text-xs sm:text-sm font-mono">&copy; {new Date().getFullYear()} Desenvolvido com React, Supabase e Tailwind CSS.</p>
       </footer>
     </div>
   );

@@ -105,13 +105,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
 
   const SidebarContent = () => (
     <>
-      <div className="p-6 flex-grow overflow-y-auto">
-        <div className="flex items-center gap-3 mb-8 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
-          <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-600 flex-shrink-0 shadow-sm border border-white/20">
+      <div className="p-6 flex-grow overflow-y-auto z-10 relative">
+        <div className="flex items-center gap-3 mb-8 p-3 bg-[var(--glass-bg)] rounded-2xl border border-[var(--window-border)] shadow-sm">
+          <div className="w-10 h-10 rounded-xl overflow-hidden bg-[var(--glass-bg)] text-[var(--accent-from)] flex-shrink-0 shadow-[0_0_10px_var(--accent-from)]/20 border border-[var(--accent-from)]/30">
              {profile?.avatar_url ? (
                <img src={getOptimizedUrl(profile.avatar_url, { width: 100, quality: 70 })} className="w-full h-full object-cover" alt="Avatar" />
              ) : (
-               <div className="w-full h-full flex items-center justify-center text-white"><UserCircle size={24}/></div>
+               <div className="w-full h-full flex items-center justify-center text-[var(--accent-from)]"><UserCircle size={24}/></div>
              )}
           </div>
           <div className="overflow-hidden">
@@ -130,10 +130,10 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
                 handleCloseForm();
                 setIsMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-mono tracking-wide font-bold transition-all ${
                 activeMenu === item.id 
-                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none' 
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--glass-bg)] border border-[var(--accent-from)] text-[var(--accent-from)] shadow-[0_0_15px_var(--accent-from)]/20' 
+                  : 'text-slate-500 hover:text-[var(--accent-from)] hover:bg-[var(--glass-bg)] border border-transparent'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -159,7 +159,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300 relative">
+    <div className="flex min-h-screen transition-colors duration-300 relative">
+      {/* Decorative HTML Tags */}
+      <div className="absolute inset-0 pointer-events-none opacity-5 font-mono text-4xl font-bold select-none text-slate-800 dark:text-slate-300 z-0 overflow-hidden">
+        <div className="absolute top-20 left-[20%]">&lt;admin_panel&gt;</div>
+        <div className="absolute bottom-20 right-[10%]">&lt;/admin_panel&gt;</div>
+      </div>
+
       <ConfirmationModal
         isOpen={deleteModal.isOpen}
         title="Confirmar Exclusão"
@@ -193,7 +199,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
       </div>
 
       {/* Sidebar Desktop */}
-      <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 hidden md:flex flex-col sticky top-0 h-screen">
+      <aside className="w-64 glass-card border-r border-[var(--window-border)] bg-[var(--glass-bg)]/80 hidden md:flex flex-col sticky top-0 h-screen z-10 backdrop-blur-md">
         <SidebarContent />
       </aside>
 
@@ -208,10 +214,10 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
       )}
 
       {/* Main Content */}
-      <main className="flex-grow p-4 md:p-10 pt-20 md:pt-10 max-w-6xl overflow-x-hidden">
+      <main className="flex-grow p-4 md:p-10 pt-20 md:pt-10 max-w-6xl overflow-x-hidden relative z-10">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent-from)] shadow-[0_0_15px_var(--accent-from)]/50"></div>
           </div>
         ) : (
           <div className="max-w-4xl mx-auto w-full">
@@ -291,7 +297,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
 
 // --- COMPONENTES AUXILIARES ---
 
-const inputBaseClass = "w-full p-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm";
+const inputBaseClass = "w-full p-3.5 bg-[var(--glass-bg)] border border-[var(--window-border)] rounded-2xl text-slate-800 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-[var(--accent-from)]/50 focus:border-[var(--accent-from)] outline-none transition-all text-sm font-mono shadow-sm";
 
 // --- PROJETOS ---
 
