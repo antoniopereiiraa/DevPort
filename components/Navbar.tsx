@@ -68,7 +68,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, themeMode, set
         {/* Logo */}
         <div className="flex items-center gap-3 cursor-pointer group" onClick={() => handleNavClick('home')}>
           <span className="font-mono text-[var(--accent-from)] font-bold text-xl tracking-tighter">&lt;C/&gt;</span>
-          <span className="text-lg font-mono font-bold hidden sm:block text-slate-800 dark:text-slate-100">DevPort</span>
+          <span className="text-lg font-mono font-bold hidden sm:block text-slate-800 dark:text-slate-100">Antonio Pereira</span>
         </div>
 
         {/* Links */}

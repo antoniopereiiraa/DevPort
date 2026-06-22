@@ -43,7 +43,9 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, setActiveT
               <span className="mobile-bottom-nav__icon-wrap">
                 <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
               </span>
-              <span className="mobile-bottom-nav__label">{label}</span>
+              <span className="mobile-bottom-nav__label font-mono">
+                {isActive ? `<${label}>` : label}
+              </span>
             </button>
           );
         })}
