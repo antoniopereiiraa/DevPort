@@ -106,8 +106,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   const SidebarContent = () => (
     <>
       <div className="p-6 flex-grow overflow-y-auto z-10 relative">
-        <div className="flex items-center gap-3 mb-8 p-3 bg-[var(--glass-bg)] rounded-2xl border border-[var(--window-border)] shadow-sm">
-          <div className="w-10 h-10 rounded-xl overflow-hidden bg-[var(--glass-bg)] text-[var(--accent-from)] flex-shrink-0 shadow-[0_0_10px_var(--accent-from)]/20 border border-[var(--accent-from)]/30">
+        <div className="mb-8 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-violet-200 bg-violet-100 text-violet-600 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300">
              {profile?.avatar_url ? (
                <img src={getOptimizedUrl(profile.avatar_url, { width: 100, quality: 70 })} className="w-full h-full object-cover" alt="Avatar" />
              ) : (
@@ -130,10 +130,10 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
                 handleCloseForm();
                 setIsMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-mono tracking-wide font-bold transition-all ${
+              className={`flex w-full items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm font-medium transition-all ${
                 activeMenu === item.id 
-                  ? 'bg-[var(--glass-bg)] border border-[var(--accent-from)] text-[var(--accent-from)] shadow-[0_0_15px_var(--accent-from)]/20' 
-                  : 'text-slate-500 hover:text-[var(--accent-from)] hover:bg-[var(--glass-bg)] border border-transparent'
+                  ? 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-300'
+                  : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-violet-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-violet-300'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -147,11 +147,11 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
           ))}
         </nav>
       </div>
-      <div className="p-6 border-t border-slate-100 dark:border-slate-800 space-y-2">
-        <button onClick={() => window.location.hash = '#/home'} className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm font-bold transition-all">
+      <div className="space-y-2 border-t border-slate-200 p-5 dark:border-slate-800">
+        <button onClick={() => window.location.hash = '#/home'} className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-600 transition-all hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
           <HomeIcon size={18} /> Ver Site
         </button>
-        <button onClick={() => setLogoutModalOpen(true)} className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl text-sm font-bold transition-all">
+        <button onClick={() => setLogoutModalOpen(true)} className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-red-600 transition-all hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20">
           <LogOut size={18} /> Sair
         </button>
       </div>
@@ -159,13 +159,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
   );
 
   return (
-    <div className="flex min-h-screen transition-colors duration-300 relative">
-      {/* Decorative HTML Tags */}
-      <div className="absolute inset-0 pointer-events-none opacity-5 font-mono text-4xl font-bold select-none text-slate-800 dark:text-slate-300 z-0 overflow-hidden">
-        <div className="absolute top-20 left-[20%]">&lt;admin_panel&gt;</div>
-        <div className="absolute bottom-20 right-[10%]">&lt;/admin_panel&gt;</div>
-      </div>
-
+    <div className="relative flex min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-[#050816] dark:text-slate-100">
       <ConfirmationModal
         isOpen={deleteModal.isOpen}
         title="Confirmar Exclusão"
@@ -176,19 +170,19 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
 
       <ConfirmationModal
         isOpen={logoutModalOpen}
-        title="Confirm Logout"
-        message="Are you sure you want to log out?"
-        confirmText="Log Out"
+        title="Sair do painel"
+        message="Tem certeza de que deseja encerrar sua sessão?"
+        confirmText="Sair"
         onConfirm={handleLogout}
         onCancel={() => setLogoutModalOpen(false)}
         isDanger={true}
       />
 
       {/* Mobile Top Bar */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 z-40">
+      <div className="fixed left-0 right-0 top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-[#080d1a] md:hidden">
         <div className="flex items-center gap-2">
-           <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xs">A</div>
-           <span className="font-bold text-sm text-slate-900 dark:text-white">Painel Admin</span>
+           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-xs font-bold text-white">A</div>
+           <span className="text-sm font-semibold text-slate-900 dark:text-white">Painel administrativo</span>
         </div>
         <button 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -199,7 +193,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
       </div>
 
       {/* Sidebar Desktop */}
-      <aside className="w-64 glass-card border-r border-[var(--window-border)] bg-[var(--glass-bg)]/80 hidden md:flex flex-col sticky top-0 h-screen z-10 backdrop-blur-md">
+      <aside className="sticky top-0 z-10 hidden h-screen w-64 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-[#080d1a] md:flex">
         <SidebarContent />
       </aside>
 
@@ -207,23 +201,26 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden animate-fadeIn">
            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}></div>
-           <aside className="absolute top-0 left-0 bottom-0 w-72 bg-white dark:bg-slate-900 flex flex-col animate-slideInRight shadow-2xl">
+           <aside className="absolute bottom-0 left-0 top-0 flex w-72 animate-slideInRight flex-col bg-white shadow-2xl dark:bg-[#080d1a]">
               <SidebarContent />
            </aside>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="flex-grow p-4 md:p-10 pt-20 md:pt-10 max-w-6xl overflow-x-hidden relative z-10">
+      <main className="relative z-10 max-w-none flex-grow overflow-x-hidden px-4 pb-8 pt-20 sm:px-6 md:p-8 lg:p-10">
         {loading ? (
           <div className="flex items-center justify-center h-64">
              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent-from)] shadow-[0_0_15px_var(--accent-from)]/50"></div>
           </div>
         ) : (
-          <div className="max-w-4xl mx-auto w-full">
+          <div className="mx-auto w-full max-w-6xl">
             {activeMenu === 'overview' && (
               <div className="animate-fadeIn">
-                <h2 className="text-2xl md:text-3xl font-extrabold mb-8 text-slate-900 dark:text-white">Geral</h2>
+                <div className="mb-8">
+                  <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-violet-700 dark:text-violet-300">Painel</p>
+                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white md:text-3xl">Visão geral</h2>
+                </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
                   <StatsCard label="Projetos" value={projects.length} icon={FileCode} color="blue" />
                   <StatsCard label="Certs" value={certs.length} icon={Award} color="indigo" />
@@ -231,24 +228,24 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
                   <StatsCard label="Views" value={projects.reduce((acc, p) => acc + (p.views_count || 0), 0)} icon={Eye} color="orange" />
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1120] md:p-7">
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Mensagens Recentes</h3>
                     <button 
                       onClick={() => setActiveMenu('messages')}
-                      className="text-xs font-bold text-blue-600 hover:underline"
+                      className="text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300"
                     >
                       Ver todas
                     </button>
                   </div>
                   <div className="space-y-4">
                     {msgs.length > 0 ? msgs.slice(0, 3).map(m => (
-                      <div key={m.id} className={`p-4 rounded-2xl border transition-all ${m.read ? 'border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30' : 'border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-900/10 shadow-sm'}`}>
+                      <div key={m.id} className={`rounded-lg border p-4 transition-all ${m.read ? 'border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-800/30' : 'border-violet-200 bg-violet-50/60 shadow-sm dark:border-violet-900/30 dark:bg-violet-900/10'}`}>
                           <div className="flex justify-between items-start mb-1">
                             <span className={`font-black text-xs ${m.read ? 'text-slate-600 dark:text-slate-400' : 'text-slate-900 dark:text-white'}`}>{m.name}</span>
                             <span className="text-[10px] text-slate-400 font-bold">{new Date(m.created_at).toLocaleDateString()}</span>
                           </div>
-                          <p className={`text-[11px] font-bold mb-1 ${m.read ? 'text-slate-500' : 'text-blue-600'}`}>{m.subject}</p>
+                          <p className={`mb-1 text-[11px] font-semibold ${m.read ? 'text-slate-500' : 'text-violet-700 dark:text-violet-300'}`}>{m.subject}</p>
                           <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{m.content}</p>
                       </div>
                     )) : (
@@ -297,7 +294,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
 
 // --- COMPONENTES AUXILIARES ---
 
-const inputBaseClass = "w-full p-3.5 bg-[var(--glass-bg)] border border-[var(--window-border)] rounded-2xl text-slate-800 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-[var(--accent-from)]/50 focus:border-[var(--accent-from)] outline-none transition-all text-sm font-mono shadow-sm";
+const inputBaseClass = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-base text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-[#080e1d] dark:text-white sm:rounded-lg sm:py-3 sm:text-sm";
 
 // --- PROJETOS ---
 
@@ -315,10 +312,10 @@ const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
     <div className="animate-fadeIn space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h3 className="text-2xl font-black text-slate-900 dark:text-white">Meus Projetos</h3>
-          <p className="text-xs text-slate-500 font-medium">Gerencie seu portfólio de projetos</p>
+          <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Meus projetos</h3>
+              <p className="text-sm text-slate-500">Gerencie seu portfólio de projetos</p>
         </div>
-        <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none hover:scale-105 active:scale-95">
+        <button onClick={onAdd} className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 sm:w-auto">
           <Plus size={18} /> Novo Projeto
         </button>
       </div>
@@ -328,7 +325,7 @@ const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
         <input 
           type="text"
           placeholder="Pesquisar por título ou tecnologia..."
-          className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 transition-all shadow-sm"
+          className="w-full rounded-lg border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-[#0b1120]"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -336,7 +333,7 @@ const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
 
       <div className="grid gap-4">
         {filteredProjects.length > 0 ? filteredProjects.map((p: Project) => (
-          <div key={p.id} className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between group hover:border-blue-200 dark:hover:border-blue-900/30 transition-all shadow-sm hover:shadow-md">
+          <div key={p.id} className="group flex flex-col items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-violet-300 hover:shadow-md dark:border-slate-800 dark:bg-[#0b1120] dark:hover:border-violet-500/40 sm:flex-row">
             <div className="flex items-center gap-4 w-full overflow-hidden">
               <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 flex-shrink-0 overflow-hidden border border-slate-100 dark:border-slate-700">
                 {p.image_url ? (
@@ -351,7 +348,7 @@ const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
                 <div className="flex items-center gap-2 mb-1">
                   <p className="font-black text-slate-900 dark:text-white truncate text-base">{p.title}</p>
                   {p.featured && (
-                    <span className="bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-tighter">
+                    <span className="rounded bg-violet-100 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
                       Destaque
                     </span>
                   )}
@@ -373,7 +370,7 @@ const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
             <div className="flex items-center gap-2 mt-4 sm:mt-0 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
               <button 
                 onClick={() => onEdit(p)} 
-                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-xs font-bold transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 py-2 text-xs font-medium text-slate-600 transition-all hover:border-slate-200 hover:bg-slate-50 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 sm:flex-none"
               >
                 <Edit2 size={14} /> Editar
               </button>
@@ -386,8 +383,8 @@ const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
             </div>
           </div>
         )) : (
-          <div className="flex flex-col items-center justify-center py-16 bg-slate-50/50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
-            <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-600 mb-4">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-16 dark:border-slate-800 dark:bg-[#0b1120]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100 text-slate-300 dark:bg-slate-800 dark:text-slate-600">
               <FileCode size={32} />
             </div>
             <p className="text-slate-500 dark:text-slate-400 font-bold text-sm">Nenhum projeto encontrado</p>
@@ -468,7 +465,7 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800">
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0b1120] sm:p-7">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">{item ? 'Editar Projeto' : 'Novo Projeto'}</h3>
         <button type="button" onClick={onCancel} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
@@ -493,7 +490,7 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
         <div className="space-y-4">
            <div className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase ml-1">Banner Principal (Thumbnail)</label>
-              <div className="relative group cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl h-36 flex flex-col items-center justify-center overflow-hidden hover:border-blue-500 transition-all bg-slate-50 dark:bg-slate-800/50">
+              <div className="group relative flex h-36 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 transition-all hover:border-violet-500 dark:border-slate-700 dark:bg-slate-900/70">
                 {formData.image_url ? (
                   <img src={formData.image_url} className="w-full h-full object-cover" alt="" />
                 ) : (
@@ -525,7 +522,7 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
                     </div>
                   </div>
                 ))}
-                <div className="relative aspect-square border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg flex items-center justify-center text-slate-400 hover:border-blue-500 hover:text-blue-500 transition-all cursor-pointer bg-slate-50 dark:bg-slate-800/50">
+                <div className="relative flex aspect-square cursor-pointer items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-slate-400 transition-all hover:border-violet-500 hover:text-violet-600 dark:border-slate-700 dark:bg-slate-900/70 dark:hover:text-violet-300">
                    <Plus size={20} />
                    <input type="file" multiple accept="image/*" onChange={(e) => handleFileUpload(e, true)} className="absolute inset-0 opacity-0 cursor-pointer" />
                 </div>
@@ -544,15 +541,15 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
               </div>
            </div>
            <label className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl cursor-pointer border border-slate-100 dark:border-slate-700">
-              <input type="checkbox" className="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" checked={formData.featured} onChange={e => setFormData({...formData, featured: e.target.checked})} />
+              <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500" checked={formData.featured} onChange={e => setFormData({...formData, featured: e.target.checked})} />
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Marcar como Destaque</span>
            </label>
         </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 pt-4">
-        <button type="button" onClick={onCancel} className="w-full sm:flex-1 py-3.5 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm">Cancelar</button>
-        <button type="submit" disabled={loading} className="w-full sm:flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2 text-sm shadow-lg shadow-blue-100 dark:shadow-none">
+        <button type="button" onClick={onCancel} className="w-full rounded-lg border border-slate-200 py-3.5 text-sm font-medium text-slate-600 transition-all hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 sm:flex-1">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50 sm:flex-1">
           {loading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <><Save size={18}/> Salvar Projeto</>}
         </button>
       </div>
@@ -566,15 +563,15 @@ const CertificatesManagement = ({ certs, onDelete, onAdd }: any) => (
   <div className="animate-fadeIn">
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
       <h3 className="text-xl font-bold text-slate-900 dark:text-white">Certificações</h3>
-      <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <button onClick={onAdd} className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 sm:w-auto">
         <Plus size={18} /> Adicionar
       </button>
     </div>
     <div className="grid gap-3">
-      {certs.map((c: Certificate) => (
-        <div key={c.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+      {certs.length > 0 ? certs.map((c: Certificate) => (
+        <div key={c.id} className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1120]">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="p-2.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-lg flex-shrink-0">
+            <div className="flex-shrink-0 rounded-lg bg-violet-100 p-2.5 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
               <Award size={18} />
             </div>
             <div className="overflow-hidden">
@@ -584,7 +581,13 @@ const CertificatesManagement = ({ certs, onDelete, onAdd }: any) => (
           </div>
           <button onClick={() => onDelete(c.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors ml-2"><Trash2 size={16} /></button>
         </div>
-      ))}
+      )) : (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-12 text-center dark:border-slate-800 dark:bg-[#0b1120]">
+          <Award size={28} className="mb-3 text-violet-400" />
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Nenhum certificado cadastrado</p>
+          <p className="mt-1 text-xs text-slate-500">Adicione certificados para exibi-los no portfólio.</p>
+        </div>
+      )}
     </div>
   </div>
 );
@@ -627,7 +630,7 @@ const CertificateForm = ({ item, onCancel, onSave }: any) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg mx-auto">
+    <form onSubmit={handleSubmit} className="mx-auto max-w-lg animate-fadeIn space-y-6 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0b1120] sm:p-7">
       <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Adicionar Certificado</h3>
       
       <div className="space-y-4">
@@ -648,14 +651,14 @@ const CertificateForm = ({ item, onCancel, onSave }: any) => {
           <div className="relative p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
             <span className="text-[10px] text-slate-500 truncate max-w-[150px]">{formData.file_url ? 'Arquivo OK!' : 'PDF ou Imagem'}</span>
             <input type="file" onChange={handleFileUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
-            <Upload size={16} className="text-blue-600" />
+            <Upload size={16} className="text-violet-600 dark:text-violet-300" />
           </div>
         </div>
       </div>
 
       <div className="flex gap-3 pt-4">
-        <button type="button" onClick={onCancel} className="flex-1 py-3 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl text-sm">Cancelar</button>
-        <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 text-sm">
+        <button type="button" onClick={onCancel} className="flex-1 rounded-lg border border-slate-200 py-3 text-sm font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex-1 rounded-lg bg-violet-600 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50">
           {loading ? '...' : 'Adicionar'}
         </button>
       </div>
@@ -669,15 +672,15 @@ const ExperiencesManager = ({ exps, onDelete, onAdd }: any) => (
   <div className="animate-fadeIn">
      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
       <h3 className="text-xl font-bold text-slate-900 dark:text-white">Experiência</h3>
-      <button onClick={onAdd} className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-all">
+      <button onClick={onAdd} className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 sm:w-auto">
         <Plus size={18} /> Adicionar
       </button>
     </div>
     <div className="grid gap-3">
-      {exps.map((e: Experience) => (
-        <div key={e.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between group">
+      {exps.length > 0 ? exps.map((e: Experience) => (
+        <div key={e.id} className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1120]">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className={`p-2.5 rounded-lg flex-shrink-0 ${e.type === 'trabalho' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20' : 'bg-green-50 text-green-600 dark:bg-green-900/20'}`}>
+            <div className={`flex-shrink-0 rounded-lg p-2.5 ${e.type === 'trabalho' ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300' : 'bg-green-50 text-green-600 dark:bg-green-900/20'}`}>
               <Briefcase size={18} />
             </div>
             <div className="overflow-hidden">
@@ -687,7 +690,13 @@ const ExperiencesManager = ({ exps, onDelete, onAdd }: any) => (
           </div>
           <button onClick={() => onDelete(e.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors ml-2"><Trash2 size={16} /></button>
         </div>
-      ))}
+      )) : (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-12 text-center dark:border-slate-800 dark:bg-[#0b1120]">
+          <Briefcase size={28} className="mb-3 text-violet-400" />
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Nenhuma experiência cadastrada</p>
+          <p className="mt-1 text-xs text-slate-500">Adicione experiências profissionais ou acadêmicas.</p>
+        </div>
+      )}
     </div>
   </div>
 );
@@ -718,7 +727,7 @@ const ExperienceForm = ({ item, onCancel, onSave }: any) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-700">
+    <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0b1120] sm:p-7">
       <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Nova Experiência</h3>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -759,8 +768,8 @@ const ExperienceForm = ({ item, onCancel, onSave }: any) => {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 pt-4">
-        <button type="button" onClick={onCancel} className="flex-1 py-3.5 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-700 rounded-xl text-sm">Cancelar</button>
-        <button type="submit" disabled={loading} className="flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 disabled:opacity-50 text-sm">
+        <button type="button" onClick={onCancel} className="flex-1 rounded-lg border border-slate-200 py-3.5 text-sm font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">Cancelar</button>
+        <button type="submit" disabled={loading} className="flex-1 rounded-lg bg-violet-600 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50">
           {loading ? '...' : 'Salvar Experiência'}
         </button>
       </div>
@@ -820,7 +829,7 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
           <h3 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
             Inbox
             {unreadCount > 0 && (
-              <span className="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-bold">
+              <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-semibold text-white">
                 {unreadCount} novas
               </span>
             )}
@@ -831,19 +840,19 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
         <div className="flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl border border-slate-200 dark:border-slate-700 w-fit">
           <button 
             onClick={() => setFilter('all')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'all' ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${filter === 'all' ? 'bg-white text-violet-700 shadow-sm dark:bg-slate-700 dark:text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
           >
             Todas
           </button>
           <button 
             onClick={() => setFilter('unread')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'unread' ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${filter === 'unread' ? 'bg-white text-violet-700 shadow-sm dark:bg-slate-700 dark:text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
           >
             Não Lidas
           </button>
           <button 
             onClick={() => setFilter('read')}
-            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filter === 'read' ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${filter === 'read' ? 'bg-white text-violet-700 shadow-sm dark:bg-slate-700 dark:text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
           >
             Lidas
           </button>
@@ -855,7 +864,7 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
         <input 
           type="text"
           placeholder="Pesquisar por nome, assunto ou mensagem..."
-          className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 transition-all shadow-sm"
+          className="w-full rounded-lg border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-[#0b1120]"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -872,13 +881,13 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
             className={`group p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden ${
               m.read 
                 ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700' 
-                : 'bg-white dark:bg-slate-900 border-blue-200 dark:border-blue-900/30 ring-1 ring-blue-50 dark:ring-blue-900/10 shadow-md shadow-blue-500/5'
+                : 'bg-white dark:bg-slate-900 border-violet-200 dark:border-violet-900/30 ring-1 ring-violet-50 dark:ring-violet-900/10 shadow-md shadow-violet-500/5'
             }`}
           >
-            {!m.read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-600" />}
+            {!m.read && <div className="absolute bottom-0 left-0 top-0 w-1 bg-violet-600" />}
             
             <div className="flex items-center gap-4">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${m.read ? 'bg-slate-50 dark:bg-slate-800 text-slate-400' : 'bg-blue-50 dark:bg-blue-900/20 text-blue-600'}`}>
+              <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg ${m.read ? 'bg-slate-50 text-slate-400 dark:bg-slate-800' : 'bg-violet-50 text-violet-700 dark:bg-violet-900/20 dark:text-violet-300'}`}>
                 <UserCircle size={20} />
               </div>
               
@@ -893,7 +902,7 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <p className={`text-xs font-bold truncate max-w-[200px] ${m.read ? 'text-slate-500' : 'text-blue-600'}`}>
+                  <p className={`max-w-[200px] truncate text-xs font-semibold ${m.read ? 'text-slate-500' : 'text-violet-700 dark:text-violet-300'}`}>
                     {m.subject}
                   </p>
                   <span className="text-slate-300 dark:text-slate-700">•</span>
@@ -931,11 +940,11 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
       {selectedMsg && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setSelectedMsg(null)}></div>
-          <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-scaleIn">
+          <div className="relative w-full max-w-2xl animate-scaleIn overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0b1120]">
             {/* Header do Modal */}
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-600 rounded-xl text-white">
+                <div className="rounded-lg bg-violet-600 p-2 text-white">
                   <Mail size={18} />
                 </div>
                 <div>
@@ -957,13 +966,13 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
                   </div>
                   <div>
                     <h4 className="font-black text-slate-900 dark:text-white">{selectedMsg.name}</h4>
-                    <p className="text-xs text-blue-600 font-bold">{selectedMsg.email}</p>
+                    <p className="text-xs font-semibold text-violet-700 dark:text-violet-300">{selectedMsg.email}</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <a 
                     href={`mailto:${selectedMsg.email}?subject=Re: ${selectedMsg.subject}`}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none"
+                    className="flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-500"
                   >
                     <ArrowUpRight size={14} />
                     Responder
@@ -1018,15 +1027,21 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
 
 const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | null, userId: string, refresh: () => Promise<void> }) => {
   const [formData, setFormData] = useState<Partial<Profile>>({});
+  const [techInput, setTechInput] = useState('');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => { if (profile) setFormData(profile); }, [profile]);
+  useEffect(() => {
+    if (!profile) return;
+    setFormData(profile);
+    setTechInput((profile.technologies || []).join(', '));
+  }, [profile]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await db.updateProfile(userId, formData);
+      const technologies = techInput.split(',').map(technology => technology.trim()).filter(Boolean);
+      await db.updateProfile(userId, { ...formData, technologies });
       await refresh();
       alert('Perfil atualizado com sucesso!');
     } catch (err: any) {
@@ -1052,50 +1067,54 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
 
   return (
     <form onSubmit={handleSubmit} className="animate-fadeIn space-y-6 md:space-y-8 pb-12">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white">Configurações do Perfil</h3>
-        <button type="submit" disabled={loading} className="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 disabled:opacity-50 shadow-lg shadow-blue-100 dark:shadow-none text-sm transition-all">
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-700 dark:text-violet-300">Perfil público</p>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white">Configurações do perfil</h3>
+        </div>
+        <button type="submit" disabled={loading} className="w-full rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50 sm:w-auto">
           {loading ? 'Salvando...' : 'Salvar Alterações'}
         </button>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-start bg-white dark:bg-slate-900 p-6 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col items-center gap-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1120] md:flex-row md:items-start md:p-6">
         <div className="relative group">
-          <div className="w-28 h-28 md:w-32 md:h-32 rounded-2xl md:rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-800 shadow-lg">
+          <div className="h-28 w-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800 md:h-32 md:w-32">
              {formData.avatar_url ? (
                <img src={getOptimizedUrl(formData.avatar_url, { width: 300, quality: 80 })} className="w-full h-full object-cover" alt="Avatar" />
              ) : (
                <div className="w-full h-full flex items-center justify-center text-slate-300"><UserCircle size={48}/></div>
              )}
           </div>
-          <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl md:rounded-3xl cursor-pointer">
+          <label className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-xl bg-black/50 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
              <Camera className="text-white" size={20} />
+             <span className="sr-only">Alterar foto de perfil</span>
              <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
           </label>
         </div>
 
-        <div className="flex-grow grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+        <div className="grid w-full flex-grow grid-cols-1 gap-4 sm:grid-cols-2">
            <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Nome Completo</label>
+              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Nome completo</label>
               <input className={inputBaseClass} value={formData.full_name || ''} onChange={e => setFormData({...formData, full_name: e.target.value})} />
            </div>
            <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Email Público</label>
+              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">E-mail público</label>
               <input className={inputBaseClass} value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
            </div>
            <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Curso</label>
+              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Curso</label>
               <input className={inputBaseClass} value={formData.course || ''} onChange={e => setFormData({...formData, course: e.target.value})} />
            </div>
            <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Semestre</label>
+              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Semestre</label>
               <input className={inputBaseClass} value={formData.semester || ''} onChange={e => setFormData({...formData, semester: e.target.value})} />
            </div>
         </div>
       </div>
 
-      <div className="space-y-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Sobre Mim</label>
+      <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
+        <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Sobre mim</label>
         <textarea 
           className={`${inputBaseClass} min-h-[120px] resize-none leading-relaxed`} 
           value={formData.about_text || ''} 
@@ -1103,18 +1122,35 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-         <div className="space-y-1.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <label className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-2"><GithubIcon size={12}/> GitHub</label>
+      <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
+        <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Tecnologias e skills</label>
+        <textarea
+          className={`${inputBaseClass} min-h-[88px] resize-y leading-relaxed`}
+          value={techInput}
+          onChange={e => setTechInput(e.target.value)}
+          placeholder="React, TypeScript, Node.js, Tailwind CSS"
+        />
+        <p className="ml-1 text-xs text-slate-500">
+          Separe cada tecnologia por vírgula. Elas serão exibidas na página inicial.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+         <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"><GithubIcon size={14}/> GitHub</label>
             <input className={inputBaseClass} value={formData.github || ''} onChange={e => setFormData({...formData, github: e.target.value})} placeholder="URL" />
          </div>
-         <div className="space-y-1.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <label className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-2"><Globe size={12}/> LinkedIn</label>
+         <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"><Globe size={14}/> LinkedIn</label>
             <input className={inputBaseClass} value={formData.linkedin || ''} onChange={e => setFormData({...formData, linkedin: e.target.value})} placeholder="URL" />
          </div>
-         <div className="space-y-1.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <label className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-2"><LinkIcon size={12}/> WhatsApp</label>
+         <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"><LinkIcon size={14}/> WhatsApp</label>
             <input className={inputBaseClass} value={formData.whatsapp || ''} onChange={e => setFormData({...formData, whatsapp: e.target.value})} placeholder="+55..." />
+         </div>
+         <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"><ExternalLink size={14}/> Currículo</label>
+            <input className={inputBaseClass} value={formData.resume_url || ''} onChange={e => setFormData({...formData, resume_url: e.target.value})} placeholder="URL do currículo" />
          </div>
       </div>
     </form>
@@ -1123,13 +1159,13 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
 
 const StatsCard = ({ label, value, icon: Icon, color }: any) => {
   const colors: any = {
-    blue: 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/10 dark:text-blue-400 dark:border-blue-900/20',
+    blue: 'bg-violet-50 text-violet-700 border-violet-100 dark:bg-violet-900/10 dark:text-violet-300 dark:border-violet-900/20',
     indigo: 'bg-indigo-50 text-indigo-600 border-indigo-100 dark:bg-indigo-900/10 dark:text-indigo-400 dark:border-indigo-900/20',
     green: 'bg-green-50 text-green-600 border-green-100 dark:bg-green-900/10 dark:text-green-400 dark:border-green-900/20',
     orange: 'bg-orange-50 text-orange-600 border-orange-100 dark:bg-orange-900/10 dark:text-orange-400 dark:border-orange-900/20',
   };
   return (
-    <div className={`p-4 md:p-6 rounded-2xl md:rounded-3xl border shadow-sm ${colors[color]} transition-colors flex flex-col items-center text-center sm:items-start sm:text-left`}>
+    <div className={`flex flex-col items-center rounded-xl border p-4 text-center shadow-sm transition-colors sm:items-start sm:text-left md:p-5 ${colors[color]}`}>
       <Icon size={20} className="mb-2 md:mb-4" />
       <p className="text-xl md:text-3xl font-black truncate w-full">{value}</p>
       <p className="text-[10px] font-bold uppercase tracking-widest opacity-70 truncate w-full">{label}</p>

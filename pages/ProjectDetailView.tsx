@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { 
   ArrowLeft, ExternalLink, Github, Cpu, Calendar, Eye, 
-  Images, Maximize2, X, ChevronRight, Share2, Info
+  Images, Maximize2, X, Share2, Info
 } from 'lucide-react';
 import { db } from '../services/database';
 import { Project } from '../types';
@@ -38,9 +38,9 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center">
-        <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="mt-4 text-slate-500 font-bold uppercase tracking-widest text-xs">Carregando Projeto...</p>
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 dark:bg-[#050816]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-600 border-t-transparent"></div>
+        <p className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">Carregando projeto...</p>
       </div>
     );
   }
@@ -48,19 +48,19 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
   if (!project) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
-        <Info size={48} className="text-slate-300 mb-4" />
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Projeto não encontrado</h2>
-        <button onClick={onBack} className="text-blue-600 font-bold hover:underline">Voltar para projetos</button>
+        <Info size={42} className="mb-4 text-slate-300 dark:text-slate-600" />
+        <h2 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">Projeto não encontrado</h2>
+        <button onClick={onBack} className="font-semibold text-violet-700 hover:underline dark:text-violet-300">Voltar para projetos</button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 animate-fadeIn">
+    <div className="min-h-screen animate-fadeIn bg-slate-50 dark:bg-[#050816]">
       {/* Hero Header */}
       <section className="relative h-[40vh] md:h-[60vh] overflow-hidden group">
-        <div className="absolute inset-0 bg-slate-900/40 z-10"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-slate-950 via-transparent to-transparent z-20"></div>
+        <div className="absolute inset-0 z-10 bg-slate-950/45"></div>
+        <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#050816] via-[#050816]/25 to-[#050816]/20"></div>
         
         {project.image_url ? (
           <img src={project.image_url} alt={project.title} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
@@ -70,26 +70,26 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
           </div>
         )}
 
-        <div className="absolute bottom-0 left-0 right-0 z-30 p-6 md:p-20">
+        <div className="absolute bottom-0 left-0 right-0 z-30 p-4 sm:p-6 md:p-20">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
               <div className="space-y-4 animate-slideUp">
                 <button 
                   onClick={onBack}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-white/20 transition-all mb-4"
+                  className="mb-4 inline-flex items-center gap-2 rounded-md border border-white/20 bg-slate-950/30 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/15"
                 >
                   <ArrowLeft size={14} />
                   Voltar
                 </button>
                 <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 bg-blue-600 text-white text-[10px] font-black rounded-lg uppercase tracking-tighter shadow-lg">
+                  <span className="rounded-md bg-violet-600 px-2.5 py-1 text-[10px] font-semibold text-white">
                     {project.featured ? 'Destaque' : 'Projeto Acadêmico'}
                   </span>
-                  <span className="text-slate-400 font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                  <span className="flex items-center gap-2 text-xs font-medium text-slate-300">
                     <Eye size={14} /> {project.views_count || 0} visualizações
                   </span>
                 </div>
-                <h1 className="text-4xl md:text-7xl font-black text-slate-900 dark:text-white leading-none">
+                <h1 className="text-3xl font-bold leading-tight text-white sm:text-5xl md:text-7xl">
                   {project.title}
                 </h1>
               </div>
@@ -99,42 +99,44 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
       </section>
 
       {/* Main Content Grid */}
-      <section className="max-w-7xl mx-auto px-6 md:px-20 py-12 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-10 sm:py-12 lg:px-12 lg:py-16">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           
           {/* Lado Esquerdo: Narrativa */}
-          <div className="lg:col-span-7 space-y-16">
+          <div className="space-y-12 lg:col-span-7">
             <div className="space-y-8 animate-fadeIn delay-100">
-              <div className="flex items-center gap-4">
-                 <div className="w-12 h-1.5 bg-blue-600 rounded-full"></div>
-                 <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Sobre o Desenvolvimento</h2>
+              <div className="flex items-center gap-3">
+                 <div className="h-6 w-1 rounded-full bg-violet-500"></div>
+                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white sm:text-xl">Sobre o desenvolvimento</h2>
               </div>
-              <p className="text-lg md:text-2xl text-slate-600 dark:text-slate-400 leading-relaxed font-medium whitespace-pre-wrap">
+              <p className="whitespace-pre-wrap text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">
                 {project.description}
               </p>
             </div>
 
             {/* Screenshots Gallery */}
             {project.screenshots && project.screenshots.length > 0 && (
-              <div className="pt-16 border-t border-slate-100 dark:border-slate-800 space-y-10 animate-fadeIn delay-200">
+              <div className="space-y-6 border-t border-slate-200 pt-8 animate-fadeIn delay-200 dark:border-slate-800">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-3">
-                    <Images className="text-blue-600" /> Interface & Detalhes
+                  <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900 dark:text-white">
+                    <Images className="text-violet-600 dark:text-violet-300" /> Interface e detalhes
                   </h3>
                   <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{project.screenshots.length} imagens</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {project.screenshots.map((url, idx) => (
-                    <div 
+                    <button
                       key={idx} 
-                      className="group relative aspect-video rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 cursor-zoom-in hover:shadow-2xl transition-all duration-500"
+                      type="button"
+                      aria-label={`Ampliar captura ${idx + 1}`}
+                      className="group relative aspect-video overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-violet-400 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900"
                       onClick={() => setSelectedScreenshot(url)}
                     >
                       <img src={url} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt={`Captura ${idx + 1}`} />
-                      <div className="absolute inset-0 bg-blue-600/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <div className="absolute inset-0 flex items-center justify-center bg-violet-600/35 opacity-0 transition-opacity group-hover:opacity-100">
                          <Maximize2 size={32} className="text-white transform scale-50 group-hover:scale-100 transition-transform duration-500" />
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -142,15 +144,15 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
           </div>
 
           {/* Lado Direito: Dashboard Sidebar */}
-          <div className="lg:col-span-5 space-y-8 h-fit lg:sticky lg:top-24">
-            <div className="p-8 md:p-12 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] border border-slate-200 dark:border-slate-800 shadow-sm space-y-12">
+          <div className="h-fit space-y-5 lg:sticky lg:top-24 lg:col-span-5">
+            <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1120] sm:space-y-8 sm:rounded-xl sm:p-7">
               
               {/* Stack Tecnológica */}
               <div className="space-y-6">
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Stack Tecnológica</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stack tecnológica</h4>
                 <div className="flex flex-wrap gap-3">
                   {project.technologies.map(tech => (
-                    <span key={tech} className="px-5 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-2xl text-xs font-black border border-slate-200 dark:border-slate-700 shadow-sm transition-all hover:border-blue-500">
+                    <span key={tech} className="rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-medium text-violet-700 transition hover:border-violet-400 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-300">
                       {tech}
                     </span>
                   ))}
@@ -159,15 +161,15 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
 
               {/* Informações Finais */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-100 dark:border-slate-700 text-center flex flex-col items-center">
-                  <Calendar size={24} className="mb-3 text-blue-600" />
+                <div className="flex flex-col items-center rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-900/70">
+                  <Calendar size={20} className="mb-2 text-violet-600 dark:text-violet-300" />
                   <p className="text-[10px] text-slate-400 font-bold uppercase">Lançado em</p>
-                  <p className="text-xl font-black text-slate-900 dark:text-white">{new Date(project.created_at).getFullYear()}</p>
+                  <p className="text-lg font-semibold text-slate-900 dark:text-white">{new Date(project.created_at).getFullYear()}</p>
                 </div>
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-100 dark:border-slate-700 text-center flex flex-col items-center">
-                  <Share2 size={24} className="mb-3 text-indigo-600" />
+                <div className="flex flex-col items-center rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-900/70">
+                  <Share2 size={20} className="mb-2 text-violet-600 dark:text-violet-300" />
                   <p className="text-[10px] text-slate-400 font-bold uppercase">Plataforma</p>
-                  <p className="text-xl font-black text-slate-900 dark:text-white">Web App</p>
+                  <p className="text-lg font-semibold text-slate-900 dark:text-white">Web App</p>
                 </div>
               </div>
 
@@ -178,14 +180,14 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
                     href={project.live_url} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-4 w-full py-5 bg-blue-600 hover:bg-blue-700 text-white rounded-[1.5rem] font-black text-sm transition-all shadow-2xl shadow-blue-500/30 uppercase tracking-[0.1em] active:scale-[0.98]"
+                    className="flex w-full items-center justify-center gap-3 rounded-md bg-violet-600 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-500"
                   >
                     <ExternalLink size={20} />
                     Ver Projeto Online
                   </a>
                 ) : (
-                   <div className="p-8 bg-slate-100 dark:bg-slate-800/80 rounded-[1.5rem] border-2 border-dashed border-slate-200 dark:border-slate-700 flex flex-col items-center text-center gap-4">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter leading-relaxed">
+                   <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-900/70">
+                       <p className="text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400">
                         Este projeto é restrito <br/>
                         <span className="text-slate-400/60 lowercase font-medium italic">Confira as capturas de tela</span>
                       </p>
@@ -197,7 +199,7 @@ const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({ id, onBack }) => 
                     href={project.github_url} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-4 w-full py-5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-[1.5rem] font-black text-sm transition-all shadow-xl hover:opacity-95 uppercase tracking-[0.1em] active:scale-[0.98]"
+                    className="flex w-full items-center justify-center gap-3 rounded-md border border-slate-200 bg-white py-3.5 text-sm font-semibold text-slate-800 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-violet-300"
                   >
                     <Github size={20} />
                     Repositório no GitHub

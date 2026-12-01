@@ -23,54 +23,48 @@ const Certificates: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative py-16 max-w-5xl mx-auto px-4 sm:px-8 overflow-hidden min-h-[75vh]">
-      {/* Decorative HTML Tags */}
-      <div className="absolute inset-0 pointer-events-none opacity-10 font-mono text-2xl font-bold select-none text-slate-800 dark:text-slate-300">
-        <div className="absolute top-10 left-[5%]">&lt;section id="certificates"&gt;</div>
-        <div className="absolute bottom-10 right-[10%]">&lt;/section&gt;</div>
-      </div>
-
-      <div className="relative z-10">
-        <div className="text-center mb-16 animate-slideUp">
-          <div className="font-mono text-slate-400 dark:text-slate-500 mb-2 text-sm">&lt;header&gt;</div>
-          <h2 className="text-4xl md:text-5xl font-sans font-bold text-slate-800 dark:text-white mb-4">
-            Meus <span className="text-[var(--accent-from)]">Certificados</span>
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto font-mono text-sm tracking-wide">
-            Ao longo da graduação, busco constantemente expandir meus horizontes através de cursos complementares e especializações.
-          </p>
-          <div className="font-mono text-slate-400 dark:text-slate-500 mt-4 text-sm">&lt;/header&gt;</div>
-        </div>
+    <div className="mx-auto min-h-[75vh] max-w-7xl px-4 py-8 sm:px-10 sm:py-12 lg:px-12 lg:py-16">
+      <header className="mb-9 animate-slideUp">
+        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">
+          Formação
+        </p>
+        <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+          Meus <span className="text-violet-600 dark:text-violet-400">certificados</span>
+        </h1>
+        <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400">
+          Ao longo da graduação, busco constantemente expandir meus horizontes através de cursos complementares e especializações.
+        </p>
+      </header>
 
         {loading ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {[1, 2, 3, 4].map(i => (
-              <div key={i} className="bg-slate-200 dark:bg-slate-800 animate-pulse rounded-2xl h-24 w-full border border-[var(--window-border)]"></div>
+              <div key={i} className="h-24 w-full animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"></div>
             ))}
           </div>
         ) : certs.length > 0 ? (
-          <div className="grid gap-6">
+          <div className="grid gap-4">
             {certs.map((cert, idx) => (
               <div 
                 key={cert.id} 
-                className="glass-card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 animate-scaleIn border-[var(--window-border)] bg-[var(--glass-bg)] hover:bg-[var(--accent-from)]/5 hover:border-[var(--accent-from)]/50 transition-all duration-300 group"
+                className="group flex flex-col justify-between gap-5 rounded-xl border border-slate-200 bg-white p-5 transition hover:border-violet-400/60 dark:border-slate-800 dark:bg-[#0b1120] md:flex-row md:items-center md:p-6"
                 style={{ animationDelay: `${idx * 100}ms` }}
               >
-                <div className="flex items-start gap-5">
-                  <div className="p-4 bg-[var(--glass-bg)] border border-[var(--window-border)] text-[var(--accent-from)] rounded-2xl group-hover:bg-[var(--accent-from)] group-hover:text-white transition-colors duration-300 shadow-sm">
-                    <Award size={32} />
+                <div className="flex items-start gap-4">
+                  <div className="rounded-lg bg-violet-100 p-3 text-violet-700 transition group-hover:bg-violet-600 group-hover:text-white dark:bg-violet-500/15 dark:text-violet-300">
+                    <Award size={22} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-sans font-bold text-slate-800 dark:text-white leading-tight group-hover:text-[var(--accent-from)] transition-colors duration-300">
+                    <h2 className="text-base font-semibold leading-snug text-slate-900 transition-colors group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300 sm:text-lg">
                       {cert.name}
-                    </h3>
-                    <div className="flex flex-wrap items-center gap-4 mt-3 text-sm text-slate-500 dark:text-slate-400 font-mono font-medium tracking-wide">
+                    </h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
                       <span className="flex items-center gap-2">
-                        <Building size={16} className="text-slate-400 group-hover:text-[var(--accent-from)]/70 transition-colors" />
+                        <Building size={14} className="text-violet-500 dark:text-violet-300" />
                         {cert.institution}
                       </span>
                       <span className="flex items-center gap-2">
-                        <Calendar size={16} className="text-slate-400 group-hover:text-[var(--accent-from)]/70 transition-colors" />
+                        <Calendar size={14} className="text-violet-500 dark:text-violet-300" />
                         {cert.year}
                       </span>
                     </div>
@@ -82,7 +76,7 @@ const Certificates: React.FC = () => {
                     href={cert.file_url} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 px-6 py-3 bg-[var(--glass-bg)] border border-[var(--accent-from)] text-[var(--accent-from)] hover:bg-[var(--accent-from)] hover:text-white rounded-full font-mono text-sm font-bold uppercase tracking-widest transition-all duration-300 whitespace-nowrap shadow-[0_0_15px_var(--accent-from)]/20 hover:shadow-[0_0_20px_var(--accent-from)]/40"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
                   >
                     Visualizar
                     <ExternalLink size={16} />
@@ -92,11 +86,10 @@ const Certificates: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 text-slate-500 font-mono border-[var(--window-border)] border rounded-3xl bg-[var(--glass-bg)]">
-             &lt;Nenhum_certificado_encontrado/&gt;
+          <div className="rounded-xl border border-slate-200 bg-white py-16 text-center text-sm text-slate-600 dark:border-slate-800 dark:bg-[#0b1120] dark:text-slate-300">
+             Nenhum certificado encontrado
           </div>
         )}
-      </div>
     </div>
   );
 };

@@ -7,9 +7,10 @@ import { getOptimizedUrl } from '../lib/imageUtils';
 interface ProjectCardProps {
   project: Project;
   onView?: (id: string) => void;
+  displayIndex?: string;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView, displayIndex }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [error, setError] = useState(false);
 
@@ -32,7 +33,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
   };
 
   return (
-    <div className="group glass-card rounded-3xl overflow-hidden flex flex-col h-full border border-[var(--window-border)] bg-[var(--glass-bg)] hover:shadow-[0_0_30px_var(--accent-from)]/20">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-violet-400/60 hover:shadow-xl hover:shadow-violet-950/10 dark:border-slate-800 dark:bg-[#0b1120] dark:hover:border-violet-500/40">
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-200/50 dark:bg-slate-900/50 cursor-pointer" onClick={handleOpenDetails}>
         {!imageLoaded && !error && (
           <div className="absolute inset-0 shimmer z-0 flex items-center justify-center">
@@ -60,9 +61,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
           </div>
         )}
 
+        {displayIndex && (
+          <div className="absolute left-3 top-3 z-10 rounded-md border border-white/20 bg-slate-950/75 px-2 py-1 font-mono text-[10px] text-white backdrop-blur">
+            {displayIndex}
+          </div>
+        )}
+
         {project.featured && (
-          <div className="absolute top-4 left-4 z-10">
-            <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--accent-from)] text-white shadow-[0_0_10px_var(--accent-from)]/50 backdrop-blur-md">
+          <div className={`absolute top-3 z-10 ${displayIndex ? 'right-3' : 'left-3'}`}>
+            <span className="rounded-md bg-violet-600 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg">
               Destaque
             </span>
           </div>
@@ -75,33 +82,33 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
         </div>
       </div>
 
-      <div className="p-6 space-y-4 flex flex-col flex-grow">
+      <div className="flex flex-grow flex-col space-y-4 p-5">
         <div className="flex-grow">
-          <h3 className="text-xl font-sans font-bold text-slate-800 dark:text-white line-clamp-1 group-hover:text-[var(--accent-from)] transition-colors duration-300 mb-2">
+          <h3 className="mb-2 line-clamp-1 font-sans text-lg font-semibold text-slate-900 transition-colors group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
             {project.title}
           </h3>
-          <p className="text-sm font-mono text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed h-[40px] tracking-wide">
+          <p className="line-clamp-2 h-[40px] text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             {project.description}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-2">
           {project.technologies.slice(0, 3).map((tech) => (
-            <span key={tech} className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest bg-[var(--glass-bg)] border border-[var(--window-border)] text-[var(--accent-from)]">
+            <span key={tech} className="rounded-md border border-violet-200 bg-violet-50 px-2.5 py-1 text-[10px] font-medium text-violet-700 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-300">
               {tech}
             </span>
           ))}
           {project.technologies.length > 3 && (
-            <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest bg-[var(--glass-bg)] border border-[var(--window-border)] text-slate-500">
+            <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
               +{project.technologies.length - 3}
             </span>
           )}
         </div>
 
-        <div className="pt-5 flex items-center gap-3 border-t border-[var(--window-border)] mt-auto">
+        <div className="mt-auto flex items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
           <button
             onClick={handleOpenDetails}
-            className="flex-grow flex items-center justify-center gap-2 py-2.5 bg-[var(--glass-bg)] border border-[var(--window-border)] rounded-full text-xs font-mono font-bold uppercase tracking-wider hover:bg-[var(--accent-from)]/10 hover:text-[var(--accent-from)] hover:border-[var(--accent-from)] transition-all duration-300 text-slate-600 dark:text-slate-300"
+            className="flex flex-grow items-center justify-center gap-2 rounded-md border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
           >
             <Info size={14} />
             Detalhes
@@ -110,7 +117,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
           {project.live_url && (
             <button
               onClick={handleOpenDemo}
-              className="flex-grow flex items-center justify-center gap-2 py-2.5 btn-primary !py-2.5 !px-4 !text-xs font-mono shadow-[0_4px_15px_var(--accent-from)]/30"
+              className="btn-primary flex-grow !rounded-md !px-3 !py-2.5 !text-xs"
             >
               <ExternalLink size={14} />
               Demo
@@ -123,7 +130,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="p-2.5 bg-[var(--glass-bg)] border border-[var(--window-border)] rounded-full text-slate-500 hover:text-[var(--accent-from)] hover:border-[var(--accent-from)] hover:bg-[var(--accent-from)]/10 hover:scale-110 transition-all duration-300"
+              className="rounded-md border border-slate-200 bg-white p-2.5 text-slate-500 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
               title="GitHub"
             >
               <Github size={18} />
@@ -131,7 +138,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView }) => {
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

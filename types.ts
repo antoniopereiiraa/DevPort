@@ -51,6 +51,7 @@ export interface Profile {
   course?: string;
   semester?: string;
   email?: string;
+  resume_url?: string | null;
   github?: string;
   linkedin?: string;
   whatsapp?: string;

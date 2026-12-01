@@ -8,12 +8,12 @@ interface MobileBottomNavProps {
   setActiveTab: (tab: string) => void;
 }
 
-const NAV_ITEMS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'Início', icon: Home },
-  { id: 'about', label: 'Sobre', icon: User },
-  { id: 'projects', label: 'Projetos', icon: FolderKanban },
-  { id: 'certificates', label: 'Certificados', icon: Award },
-  { id: 'contact', label: 'Contato', icon: Mail },
+const NAV_ITEMS: { id: string; label: string; shortLabel: string; icon: LucideIcon }[] = [
+  { id: 'home', label: 'Início', shortLabel: 'Início', icon: Home },
+  { id: 'about', label: 'Sobre', shortLabel: 'Sobre', icon: User },
+  { id: 'projects', label: 'Projetos', shortLabel: 'Projetos', icon: FolderKanban },
+  { id: 'certificates', label: 'Certificados', shortLabel: 'Cert.', icon: Award },
+  { id: 'contact', label: 'Contato', shortLabel: 'Contato', icon: Mail },
 ];
 
 const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, setActiveTab }) => {
@@ -30,7 +30,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, setActiveT
       aria-label="Navegação principal"
     >
       <div className="mobile-bottom-nav__inner">
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ id, label, shortLabel, icon: Icon }) => {
           const isActive = resolvedActive === id;
           return (
             <button
@@ -38,13 +38,15 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, setActiveT
               type="button"
               onClick={() => handleNavClick(id)}
               aria-current={isActive ? 'page' : undefined}
+              aria-label={label}
+              title={label}
               className={`mobile-bottom-nav__item ${isActive ? 'mobile-bottom-nav__item--active' : ''}`}
             >
               <span className="mobile-bottom-nav__icon-wrap">
                 <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
               </span>
-              <span className="mobile-bottom-nav__label font-mono">
-                {isActive ? `<${label}>` : label}
+              <span className="mobile-bottom-nav__label">
+                {shortLabel}
               </span>
             </button>
           );
