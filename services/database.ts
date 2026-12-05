@@ -4,6 +4,9 @@ import { Project, Certificate, Profile, Experience, Message } from '../types';
 
 const handleSchemaError = (error: any) => {
   if (error.code === 'PGRST204' || (error.message && error.message.includes('column') && error.message.includes('not found'))) {
+    if (error.message && error.message.includes('translations')) {
+      throw new Error('A coluna "translations" não foi encontrada no banco. Execute o SQL de criação da coluna jsonb "translations" no Supabase.');
+    }
     throw new Error('A coluna "screenshots" não foi encontrada no banco. Execute no SQL Editor do Supabase: ALTER TABLE projects ADD COLUMN screenshots text[] DEFAULT \'{}\'; e depois NOTIFY pgrst, \'reload schema\';');
   }
   throw new Error(error.message || 'Erro inesperado no banco de dados');

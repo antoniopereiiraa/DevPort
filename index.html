@@ -13,10 +13,15 @@
     <!-- Performance: Preconnect para imagens -->
     <link rel="preconnect" href="https://wwelkcehcwnudfaznntq.supabase.co">
 
-    <!-- Mantém o tema escuro ativo antes da renderização do React -->
+    <!-- Adapta ao tema do dispositivo quando não houver preferência salva -->
     <script>
-      document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = 'dark';
+      (function () {
+        var savedTheme = localStorage.getItem('theme');
+        var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = savedTheme ? savedTheme === 'dark' : systemDark;
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      })();
     </script>
 
     <!-- Open Graph / Facebook / WhatsApp -->

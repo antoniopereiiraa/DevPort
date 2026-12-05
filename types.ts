@@ -1,4 +1,6 @@
 
+export type TranslationFields<K extends string> = Partial<Record<'en' | 'es', Partial<Record<K, string>>>>;
+
 export interface Project {
   id: string;
   title: string;
@@ -11,6 +13,7 @@ export interface Project {
   featured: boolean;
   created_at: string;
   views_count?: number;
+  translations?: TranslationFields<'title' | 'description'>;
 }
 
 export interface Certificate {
@@ -20,6 +23,7 @@ export interface Certificate {
   year: number;
   file_url: string | null;
   created_at: string;
+  translations?: TranslationFields<'name' | 'institution'>;
 }
 
 export interface Experience {
@@ -56,6 +60,7 @@ export interface Profile {
   linkedin?: string;
   whatsapp?: string;
   avatar_url?: string | null;
+  translations?: TranslationFields<'about_text' | 'course' | 'semester'>;
 }
 
 export type AuthUser = {

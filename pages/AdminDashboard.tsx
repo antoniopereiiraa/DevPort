@@ -296,6 +296,41 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, setActiveTab }) =
 
 const inputBaseClass = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-base text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-[#080e1d] dark:text-white sm:rounded-lg sm:py-3 sm:text-sm";
 
+type AdminEditLang = 'pt' | 'en' | 'es';
+
+const AdminLangTabs = ({ value, onChange }: { value: AdminEditLang; onChange: (lang: AdminEditLang) => void }) => (
+  <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-900">
+    {(['pt', 'en', 'es'] as const).map((lang) => (
+      <button
+        key={lang}
+        type="button"
+        onClick={() => onChange(lang)}
+        className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition ${
+          value === lang
+            ? 'bg-violet-600 text-white'
+            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+        }`}
+      >
+        {lang === 'pt' ? 'PT (Padrão)' : lang.toUpperCase()}
+      </button>
+    ))}
+  </div>
+);
+
+function cleanTranslations(translations?: Record<string, Record<string, string | undefined>>) {
+  if (!translations) return undefined;
+  const cleaned: Record<string, Record<string, string>> = {};
+  for (const lang of ['en', 'es'] as const) {
+    const entries = Object.entries(translations[lang] || {}).filter(
+      ([, v]) => typeof v === 'string' && v.trim() !== ''
+    ) as [string, string][];
+    if (entries.length > 0) {
+      cleaned[lang] = Object.fromEntries(entries);
+    }
+  }
+  return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+}
+
 // --- PROJETOS ---
 
 // --- PROJETOS ---
@@ -397,6 +432,7 @@ const ProjectsManagement = ({ projects, onDelete, onEdit, onAdd }: any) => {
 
 const ProjectForm = ({ item, onCancel, onSave }: any) => {
   const [loading, setLoading] = useState(false);
+  const [editLang, setEditLang] = useState<AdminEditLang>('pt');
   const [formData, setFormData] = useState<Partial<Project>>(item || {
     title: '',
     description: '',
@@ -405,7 +441,8 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
     live_url: '',
     featured: false,
     image_url: '',
-    screenshots: []
+    screenshots: [],
+    translations: {}
   });
   const [techInput, setTechInput] = useState(item?.technologies?.join(', ') || '');
 
@@ -413,10 +450,13 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const dataToSave = {
+      const translations = cleanTranslations(formData.translations as any);
+      const dataToSave: any = {
         ...formData,
         technologies: techInput.split(',').map(t => t.trim()).filter(t => t !== '')
       };
+      if (translations) dataToSave.translations = translations;
+      else delete dataToSave.translations;
 
       if (item?.id) {
         await db.updateProject(item.id, dataToSave);
@@ -473,17 +513,62 @@ const ProjectForm = ({ item, onCancel, onSave }: any) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
+           <div className="flex flex-wrap items-center justify-between gap-2">
+             <span className="text-[11px] font-medium text-slate-500">Idioma dos textos</span>
+             <AdminLangTabs value={editLang} onChange={setEditLang} />
+           </div>
            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Título do Projeto</label>
-              <input required className={inputBaseClass} value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">
+                Título do Projeto {editLang !== 'pt' ? `(${editLang.toUpperCase()})` : ''}
+              </label>
+              <input
+                required={editLang === 'pt'}
+                className={inputBaseClass}
+                placeholder={editLang === 'pt' ? '' : formData.title || 'Tradução opcional...'}
+                value={editLang === 'pt' ? (formData.title || '') : (formData.translations?.[editLang]?.title || '')}
+                onChange={e => {
+                  if (editLang === 'pt') {
+                    setFormData({ ...formData, title: e.target.value });
+                  } else {
+                    setFormData({
+                      ...formData,
+                      translations: {
+                        ...(formData.translations || {}),
+                        [editLang]: { ...(formData.translations?.[editLang] || {}), title: e.target.value }
+                      }
+                    });
+                  }
+                }}
+              />
            </div>
            <div className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase ml-1">Tecnologias (vírgula)</label>
               <input className={inputBaseClass} value={techInput} onChange={e => setTechInput(e.target.value)} placeholder="React, Tailwind, Supabase..." />
            </div>
            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase ml-1">Descrição Detalhada</label>
-              <textarea rows={6} required className={`${inputBaseClass} resize-none`} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">
+                Descrição Detalhada {editLang !== 'pt' ? `(${editLang.toUpperCase()})` : ''}
+              </label>
+              <textarea
+                rows={6}
+                required={editLang === 'pt'}
+                className={`${inputBaseClass} resize-none`}
+                placeholder={editLang === 'pt' ? '' : 'Tradução opcional (se vazio, usa o texto em PT)...'}
+                value={editLang === 'pt' ? (formData.description || '') : (formData.translations?.[editLang]?.description || '')}
+                onChange={e => {
+                  if (editLang === 'pt') {
+                    setFormData({ ...formData, description: e.target.value });
+                  } else {
+                    setFormData({
+                      ...formData,
+                      translations: {
+                        ...(formData.translations || {}),
+                        [editLang]: { ...(formData.translations?.[editLang] || {}), description: e.target.value }
+                      }
+                    });
+                  }
+                }}
+              />
            </div>
         </div>
 
@@ -594,18 +679,25 @@ const CertificatesManagement = ({ certs, onDelete, onAdd }: any) => (
 
 const CertificateForm = ({ item, onCancel, onSave }: any) => {
   const [loading, setLoading] = useState(false);
+  const [editLang, setEditLang] = useState<AdminEditLang>('pt');
   const [formData, setFormData] = useState<Partial<Certificate>>(item || {
     name: '',
     institution: '',
     year: new Date().getFullYear(),
-    file_url: ''
+    file_url: '',
+    translations: {}
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await db.createCertificate(formData);
+      const translations = cleanTranslations(formData.translations as any);
+      const dataToSave: any = { ...formData };
+      if (translations) dataToSave.translations = translations;
+      else delete dataToSave.translations;
+
+      await db.createCertificate(dataToSave);
       await onSave();
       onCancel();
     } catch (err: any) {
@@ -631,16 +723,59 @@ const CertificateForm = ({ item, onCancel, onSave }: any) => {
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-lg animate-fadeIn space-y-6 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0b1120] sm:p-7">
-      <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Adicionar Certificado</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">Adicionar Certificado</h3>
+        <AdminLangTabs value={editLang} onChange={setEditLang} />
+      </div>
       
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Nome do Certificado</label>
-          <input required className={inputBaseClass} value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">
+            Nome do Certificado {editLang !== 'pt' ? `(${editLang.toUpperCase()})` : ''}
+          </label>
+          <input
+            required={editLang === 'pt'}
+            className={inputBaseClass}
+            placeholder={editLang === 'pt' ? '' : formData.name || 'Tradução opcional...'}
+            value={editLang === 'pt' ? (formData.name || '') : (formData.translations?.[editLang]?.name || '')}
+            onChange={e => {
+              if (editLang === 'pt') {
+                setFormData({ ...formData, name: e.target.value });
+              } else {
+                setFormData({
+                  ...formData,
+                  translations: {
+                    ...(formData.translations || {}),
+                    [editLang]: { ...(formData.translations?.[editLang] || {}), name: e.target.value }
+                  }
+                });
+              }
+            }}
+          />
         </div>
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 uppercase ml-1">Instituição</label>
-          <input required className={inputBaseClass} value={formData.institution} onChange={e => setFormData({...formData, institution: e.target.value})} />
+          <label className="text-xs font-bold text-slate-500 uppercase ml-1">
+            Instituição {editLang !== 'pt' ? `(${editLang.toUpperCase()})` : ''}
+          </label>
+          <input
+            required={editLang === 'pt'}
+            className={inputBaseClass}
+            placeholder={editLang === 'pt' ? '' : formData.institution || 'Tradução opcional...'}
+            value={editLang === 'pt' ? (formData.institution || '') : (formData.translations?.[editLang]?.institution || '')}
+            onChange={e => {
+              if (editLang === 'pt') {
+                setFormData({ ...formData, institution: e.target.value });
+              } else {
+                setFormData({
+                  ...formData,
+                  translations: {
+                    ...(formData.translations || {}),
+                    [editLang]: { ...(formData.translations?.[editLang] || {}), institution: e.target.value }
+                  }
+                });
+              }
+            }}
+          />
         </div>
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-500 uppercase ml-1">Ano</label>
@@ -1028,6 +1163,7 @@ const MessagesManager = ({ msgs, refresh, onDelete }: { msgs: Message[], refresh
 const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | null, userId: string, refresh: () => Promise<void> }) => {
   const [formData, setFormData] = useState<Partial<Profile>>({});
   const [techInput, setTechInput] = useState('');
+  const [editLang, setEditLang] = useState<AdminEditLang>('pt');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -1041,7 +1177,12 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
     setLoading(true);
     try {
       const technologies = techInput.split(',').map(technology => technology.trim()).filter(Boolean);
-      await db.updateProfile(userId, { ...formData, technologies });
+      const translations = cleanTranslations(formData.translations as any);
+      const payload: any = { ...formData, technologies };
+      if (translations) payload.translations = translations;
+      else delete payload.translations;
+
+      await db.updateProfile(userId, payload);
       await refresh();
       alert('Perfil atualizado com sucesso!');
     } catch (err: any) {
@@ -1072,9 +1213,12 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-700 dark:text-violet-300">Perfil público</p>
           <h3 className="text-xl font-bold text-slate-900 dark:text-white">Configurações do perfil</h3>
         </div>
-        <button type="submit" disabled={loading} className="w-full rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50 sm:w-auto">
-          {loading ? 'Salvando...' : 'Salvar Alterações'}
-        </button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <AdminLangTabs value={editLang} onChange={setEditLang} />
+          <button type="submit" disabled={loading} className="w-full rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50 sm:w-auto">
+            {loading ? 'Salvando...' : 'Salvar Alterações'}
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col items-center gap-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1120] md:flex-row md:items-start md:p-6">
@@ -1103,22 +1247,75 @@ const ProfileManagement = ({ profile, userId, refresh }: { profile: Profile | nu
               <input className={inputBaseClass} value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} />
            </div>
            <div className="space-y-1.5">
-              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Curso</label>
-              <input className={inputBaseClass} value={formData.course || ''} onChange={e => setFormData({...formData, course: e.target.value})} />
+              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                Curso {editLang !== 'pt' ? `(${editLang.toUpperCase()})` : ''}
+              </label>
+              <input
+                className={inputBaseClass}
+                placeholder={editLang === 'pt' ? '' : formData.course || 'Tradução opcional...'}
+                value={editLang === 'pt' ? (formData.course || '') : (formData.translations?.[editLang]?.course || '')}
+                onChange={e => {
+                  if (editLang === 'pt') {
+                    setFormData({ ...formData, course: e.target.value });
+                  } else {
+                    setFormData({
+                      ...formData,
+                      translations: {
+                        ...(formData.translations || {}),
+                        [editLang]: { ...(formData.translations?.[editLang] || {}), course: e.target.value }
+                      }
+                    });
+                  }
+                }}
+              />
            </div>
            <div className="space-y-1.5">
-              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Semestre</label>
-              <input className={inputBaseClass} value={formData.semester || ''} onChange={e => setFormData({...formData, semester: e.target.value})} />
+              <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                Semestre {editLang !== 'pt' ? `(${editLang.toUpperCase()})` : ''}
+              </label>
+              <input
+                className={inputBaseClass}
+                placeholder={editLang === 'pt' ? '' : formData.semester || 'Tradução opcional...'}
+                value={editLang === 'pt' ? (formData.semester || '') : (formData.translations?.[editLang]?.semester || '')}
+                onChange={e => {
+                  if (editLang === 'pt') {
+                    setFormData({ ...formData, semester: e.target.value });
+                  } else {
+                    setFormData({
+                      ...formData,
+                      translations: {
+                        ...(formData.translations || {}),
+                        [editLang]: { ...(formData.translations?.[editLang] || {}), semester: e.target.value }
+                      }
+                    });
+                  }
+                }}
+              />
            </div>
         </div>
       </div>
 
       <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
-        <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">Sobre mim</label>
+        <label className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+          Sobre mim {editLang !== 'pt' ? `(${editLang.toUpperCase()})` : ''}
+        </label>
         <textarea 
           className={`${inputBaseClass} min-h-[120px] resize-none leading-relaxed`} 
-          value={formData.about_text || ''} 
-          onChange={e => setFormData({...formData, about_text: e.target.value})}
+          placeholder={editLang === 'pt' ? '' : 'Tradução opcional do Sobre mim...'}
+          value={editLang === 'pt' ? (formData.about_text || '') : (formData.translations?.[editLang]?.about_text || '')} 
+          onChange={e => {
+            if (editLang === 'pt') {
+              setFormData({ ...formData, about_text: e.target.value });
+            } else {
+              setFormData({
+                ...formData,
+                translations: {
+                  ...(formData.translations || {}),
+                  [editLang]: { ...(formData.translations?.[editLang] || {}), about_text: e.target.value }
+                }
+              });
+            }
+          }}
         />
       </div>
 

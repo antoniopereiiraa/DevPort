@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDownRight,
   ArrowRight,
   Braces,
-  CalendarDays,
   Code2,
   Download,
   Github,
   GraduationCap,
+  Layers,
   Linkedin,
   Mail,
   MessageCircle,
@@ -17,6 +16,7 @@ import { db } from '../services/database';
 import { Profile, Project } from '../types';
 import { getOptimizedUrl } from '../lib/imageUtils';
 import ProjectCard from '../components/ProjectCard';
+import { getLocalizedText, useLanguage } from '../lib/i18n';
 
 interface HomeProps {
   setActiveTab: (tab: string) => void;
@@ -36,16 +36,42 @@ const technologyMarks: Record<string, { label: string; className: string }> = {
   python: { label: 'Py', className: 'bg-[#3776ab] text-white' },
   react: { label: 'React', className: 'bg-[#0b172a] text-[#61dafb]' },
   reactjs: { label: 'React', className: 'bg-[#0b172a] text-[#61dafb]' },
-  tailwind: { label: 'T', className: 'bg-[#0f172a] text-[#38bdf8]' },
-  tailwindcss: { label: 'T', className: 'bg-[#0f172a] text-[#38bdf8]' },
+  tailwind: { label: 'TW', className: 'bg-[#0f172a] text-[#38bdf8]' },
+  tailwindcss: { label: 'TW', className: 'bg-[#0f172a] text-[#38bdf8]' },
   typescript: { label: 'TS', className: 'bg-[#3178c6] text-white' },
   ts: { label: 'TS', className: 'bg-[#3178c6] text-white' },
   vue: { label: 'V', className: 'bg-[#35495e] text-[#42b883]' },
   vuejs: { label: 'V', className: 'bg-[#35495e] text-[#42b883]' },
 };
 
-const TechnologyMark: React.FC<{ technology: string; compact?: boolean }> = ({ technology, compact = false }) => {
-  const key = technology.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const FRONTEND_KEYS = new Set([
+  'html', 'html5', 'css', 'css3', 'javascript', 'js', 'typescript', 'ts',
+  'react', 'reactjs', 'next', 'nextjs', 'vue', 'vuejs', 'tailwind', 'tailwindcss',
+  'sass', 'scss', 'vite', 'redux', 'framer', 'framermotion',
+]);
+
+const BACKEND_KEYS = new Set([
+  'node', 'nodejs', 'express', 'python', 'django', 'flask', 'fastapi',
+  'java', 'spring', 'php', 'laravel', 'go', 'golang', 'csharp', 'dotnet',
+  'graphql', 'rest', 'api', 'prisma',
+]);
+
+const DATA_TOOLS_KEYS = new Set([
+  'postgresql', 'postgres', 'mysql', 'mongodb', 'sqlite', 'redis', 'supabase',
+  'firebase', 'git', 'github', 'docker', 'linux', 'aws', 'vercel', 'netlify',
+  'figma', 'jest', 'vitest', 'cypress',
+]);
+
+function normalizeTechKey(tech: string): string {
+  return tech
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+const TechnologyMark: React.FC<{ technology: string }> = ({ technology }) => {
+  const key = normalizeTechKey(technology);
   const mark = technologyMarks[key];
   const fallbackLabel = technology
     .trim()
@@ -59,10 +85,12 @@ const TechnologyMark: React.FC<{ technology: string; compact?: boolean }> = ({ t
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center font-extrabold ${compact ? 'h-8 w-8 rounded-md text-[9px]' : 'h-11 w-11 rounded-lg text-xs'} ${mark?.className || 'bg-violet-500/15 text-violet-700 dark:text-violet-300'}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold ${
+        mark?.className || 'bg-violet-500/15 text-violet-700 dark:text-violet-300'
+      }`}
     >
       {key === 'react' || key === 'reactjs' ? (
-        <svg viewBox="0 0 32 32" className={`${compact ? 'h-5 w-5' : 'h-7 w-7'} fill-none stroke-current`} strokeWidth="1.5">
+        <svg viewBox="0 0 32 32" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.5">
           <ellipse cx="16" cy="16" rx="13" ry="5" />
           <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)" />
           <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)" />
@@ -76,6 +104,7 @@ const TechnologyMark: React.FC<{ technology: string; compact?: boolean }> = ({ t
 };
 
 const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
+  const { language, t } = useLanguage();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -109,216 +138,270 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
   const featuredProjects = projects.filter((project) => project.featured);
   const visibleProjects = (featuredProjects.length ? featuredProjects : projects).slice(0, 3);
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'Antônio';
-  const aboutText = profile?.about_text?.trim()
-    || 'Estudante apaixonado por tecnologia e desenvolvimento de aplicações web.';
+  const aboutText = getLocalizedText(profile, 'about_text', language, t.home.defaultAbout);
+  const courseText = getLocalizedText(profile, 'course', language, t.home.statsCourseFallback);
+  const semesterText = getLocalizedText(profile, 'semester', language, t.home.statsEducationFallback);
+
+  const groupedTechnologies = useMemo(() => {
+    const groups: { title: string; items: string[] }[] = [
+      { title: t.home.skillCategories.frontend, items: [] },
+      { title: t.home.skillCategories.backend, items: [] },
+      { title: t.home.skillCategories.dataTools, items: [] },
+      { title: t.home.skillCategories.other, items: [] },
+    ];
+
+    technologies.forEach((tech) => {
+      const key = normalizeTechKey(tech);
+      if (FRONTEND_KEYS.has(key)) {
+        groups[0].items.push(tech);
+      } else if (BACKEND_KEYS.has(key)) {
+        groups[1].items.push(tech);
+      } else if (DATA_TOOLS_KEYS.has(key)) {
+        groups[2].items.push(tech);
+      } else {
+        groups[3].items.push(tech);
+      }
+    });
+
+    return groups.filter((group) => group.items.length > 0);
+  }, [technologies, t]);
 
   return (
     <div className="overflow-hidden">
-      <section className="relative mx-auto grid min-h-[620px] max-w-7xl items-center gap-8 px-4 py-12 sm:gap-12 sm:px-10 sm:py-16 lg:min-h-[650px] lg:grid-cols-[1.05fr_.95fr] lg:px-12 lg:py-20">
-        <div aria-hidden="true" className="pointer-events-none absolute right-10 top-8 hidden grid-cols-4 gap-2 opacity-50 lg:grid">
-          {Array.from({ length: 24 }, (_, index) => (
-            <span key={index} className="h-1 w-1 rounded-full bg-violet-400/70" />
-          ))}
-        </div>
-        <div className="relative z-10 animate-slideInRight">
-          <span className="mb-6 inline-flex items-center gap-2 rounded border border-violet-200 bg-violet-100/80 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-700 dark:border-violet-400/20 dark:bg-violet-500/10 dark:text-violet-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-400 shadow-[0_0_10px_#a78bfa]" />
-            Portfólio · Desenvolvedor Web
+      {/* Hero */}
+      <section className="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-10 sm:gap-12 sm:px-10 sm:py-16 lg:min-h-[600px] lg:grid-cols-[1.15fr_0.85fr] lg:px-12 lg:py-20">
+        <div className="relative z-10 min-w-0 animate-slideInRight">
+          <span className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 sm:mb-6">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+            {t.home.availability}
           </span>
 
-          <h1 className="max-w-2xl text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-6xl lg:text-[4.5rem]">
-            Olá, eu sou{' '}
-            <span className="bg-gradient-to-r from-violet-300 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
-              {firstName}
-            </span>
-          </h1>
-          <h2 className="mt-4 max-w-xl text-2xl font-semibold leading-snug text-slate-800 dark:text-slate-100 sm:text-3xl">
-            Construo experiências digitais para a web.
-          </h2>
-          <p className="mt-5 max-w-lg text-sm leading-7 text-slate-600 dark:text-slate-400 sm:text-base">
-            {aboutText}
-          </p>
+          {loading ? (
+            <div className="space-y-4">
+              <div className="h-12 w-3/4 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+              <div className="h-7 w-full max-w-lg animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+              <div className="h-16 w-full max-w-md animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+            </div>
+          ) : (
+            <>
+              <h1 className="max-w-2xl text-[2rem] font-bold leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
+                {t.home.greeting}{' '}
+                <span className="bg-gradient-to-r from-violet-600 via-violet-500 to-indigo-500 bg-clip-text text-transparent dark:from-violet-300 dark:via-violet-400 dark:to-indigo-400">
+                  {firstName}
+                </span>
+              </h1>
+              <h2 className="mt-3 max-w-xl text-xl font-semibold leading-snug text-slate-800 dark:text-slate-100 sm:mt-4 sm:text-2xl lg:text-[1.75rem]">
+                {t.home.headline}
+              </h2>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:mt-5 sm:text-base sm:leading-7">
+                {t.home.heroSubcopy}
+              </p>
+            </>
+          )}
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button
-              onClick={() => setActiveTab('projects')}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-violet-600 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:-translate-y-0.5 hover:shadow-violet-500/25"
-            >
-              Ver projetos <ArrowRight size={16} />
+          <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
+            <button onClick={() => setActiveTab('projects')} className="btn-primary">
+              {t.home.exploreProjects} <ArrowRight size={16} />
             </button>
             {profile?.resume_url ? (
               <a
                 href={profile.resume_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-600 dark:text-slate-200 dark:hover:text-violet-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:text-violet-300"
               >
-                Baixar currículo <Download size={16} />
+                {t.home.downloadResume} <Download size={16} />
               </a>
             ) : (
               <button
                 onClick={() => setActiveTab('contact')}
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-600 dark:text-slate-200 dark:hover:text-violet-300"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:text-violet-300"
               >
-                Vamos conversar <Mail size={16} />
+                {t.home.getInTouch} <Mail size={16} />
               </button>
             )}
           </div>
 
-          {technologies.length > 0 && (
-            <div className="mt-10 max-w-md">
-              <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-500">
-                Tecnologias que utilizo
-              </p>
-              <div className="skill-marquee">
-                <div className="skill-marquee__viewport">
-                  <div className="skill-marquee__track">
-                    {[0, 1].map((copy) => (
-                      <div key={copy} className="flex shrink-0 items-center gap-5 pr-5" aria-hidden={copy === 1}>
-                        {technologies.slice(0, 8).map((technology, index) => (
-                          <div key={`${copy}-${index}-${technology}`} className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
-                            <TechnologyMark technology={technology} compact />
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+          {(profile?.github || profile?.linkedin || profile?.email) && (
+            <div className="mt-7 flex flex-wrap items-center gap-3 pt-1">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.home.connect}</span>
+              {profile?.github && (
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-violet-300"
+                >
+                  <Github size={14} /> GitHub
+                </a>
+              )}
+              {profile?.linkedin && (
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-violet-300"
+                >
+                  <Linkedin size={14} /> LinkedIn
+                </a>
+              )}
+              {profile?.email && (
+                <a
+                  href={`mailto:${profile.email}`}
+                  aria-label="E-mail"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:text-violet-300"
+                >
+                  <Mail size={14} /> E-mail
+                </a>
+              )}
             </div>
           )}
         </div>
 
-        <div className="relative mx-auto flex min-h-[400px] w-full max-w-[500px] items-center justify-center lg:min-h-[500px]">
-          <div className="absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/25 blur-[95px] sm:h-[410px] sm:w-[410px]" />
-          <div className="absolute left-1/2 top-[47%] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-950 shadow-[0_0_90px_rgba(124,58,237,0.35)] sm:h-[360px] sm:w-[360px]" />
-
-          <div className="relative z-10 flex h-[290px] w-[290px] items-center justify-center sm:h-[370px] sm:w-[370px]">
+        {/* Avatar */}
+        <div className="relative mx-auto flex min-h-[260px] w-full min-w-0 max-w-[420px] items-center justify-center sm:min-h-[360px]">
+          <div className="absolute left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/20 blur-[80px] sm:h-[340px] sm:w-[340px]" />
+          <div className="relative z-10 flex h-[220px] w-[220px] items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 via-indigo-500/20 to-transparent p-1.5 shadow-2xl shadow-violet-950/20 sm:h-[320px] sm:w-[320px]">
             {profile?.avatar_url ? (
               <img
-                src={getOptimizedUrl(profile.avatar_url, { width: 600, quality: 90 })}
-                className="h-full w-full rounded-full border-[5px] border-white/70 object-cover object-center shadow-[0_24px_70px_rgba(0,0,0,0.4)] dark:border-violet-200/30"
+                src={getOptimizedUrl(profile.avatar_url, { width: 640, quality: 90 })}
+                className="h-full w-full rounded-full border-2 border-white/80 object-cover object-center dark:border-slate-800"
                 alt={profile.full_name || 'Foto de perfil'}
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full border-[5px] border-white/70 bg-violet-950/70 dark:border-violet-200/30">
-                <User size={120} strokeWidth={1} className="text-violet-200/50 sm:h-[150px] sm:w-[150px]" />
+              <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-white/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
+                <User size={88} strokeWidth={1.2} className="text-slate-400 dark:text-slate-600 sm:h-[120px] sm:w-[120px]" />
               </div>
             )}
           </div>
-
-          <div className="absolute bottom-8 right-0 z-20 hidden w-[220px] rounded-xl border border-slate-700/80 bg-[#090d1a]/95 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl sm:block lg:right-[-12px]">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-2">
-              <span className="flex items-center gap-2 font-mono text-[10px] text-slate-300">
-                <Braces size={13} className="text-violet-400" /> developer.ts
-              </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            </div>
-            <p className="font-mono text-[9px] leading-[1.8] text-slate-400">
-              <span className="text-violet-300">const</span> dev = {'{'}<br />
-              &nbsp; nome: <span className="text-emerald-300">"{profile?.full_name || 'Antônio Pereira'}"</span>,<br />
-              &nbsp; foco: <span className="text-emerald-300">"Desenvolvimento Web"</span>,<br />
-              &nbsp; skills: <span className="text-amber-200">[{technologies.slice(0, 2).map((technology) => `"${technology}"`).join(', ')}]</span><br />
-              {'}'}
-            </p>
-          </div>
-          <div className="absolute right-6 top-10 z-20 hidden rounded-xl border border-slate-700/80 bg-[#0b1020]/90 p-3 text-violet-300 shadow-xl backdrop-blur sm:block">
-            <Code2 size={22} />
-          </div>
-          <div className="absolute bottom-16 left-2 z-20 hidden rounded-full border border-violet-400/30 bg-[#0b1020]/90 p-3 text-violet-300 shadow-xl sm:block">
-            <ArrowDownRight size={22} />
-          </div>
         </div>
       </section>
 
+      {/* Sobre mim */}
       <section className="border-y border-slate-200 bg-slate-100/80 dark:border-slate-800/80 dark:bg-[#080e1d]/80">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:gap-10 sm:px-10 sm:py-14 md:grid-cols-[0.85fr_1.15fr] md:items-center lg:px-12 lg:py-16">
-          <div className="max-w-lg">
-            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">Sobre mim</p>
-            <h2 className="max-w-lg text-2xl font-bold leading-snug text-slate-900 dark:text-white sm:text-3xl">
-              {profile?.course || 'Minha jornada em tecnologia'}
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 sm:gap-10 sm:px-10 sm:py-14 md:grid-cols-[0.9fr_1.1fr] md:items-center lg:px-12 lg:py-16">
+          <div className="min-w-0 max-w-lg">
+            <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">
+              {t.home.aboutEyebrow}
+            </p>
+            <h2 className="text-xl font-bold leading-snug text-slate-900 dark:text-white sm:text-3xl">
+              {t.home.aboutTitle}
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-400">{aboutText}</p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base sm:leading-7">
+              {aboutText}
+            </p>
             <button
               onClick={() => setActiveTab('about')}
-              className="mt-6 inline-flex items-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-600 dark:text-slate-200 dark:hover:text-violet-300"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:text-violet-300"
             >
-              Conheça mais sobre mim <ArrowRight size={15} />
+              {t.home.aboutCta} <ArrowRight size={15} />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 border-y border-slate-200 dark:border-slate-800">
-            <div className="border-b border-r border-slate-200 p-4 dark:border-slate-800 sm:p-6">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600 text-white shadow-lg shadow-violet-950/20">
-                <Code2 size={19} />
+          <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1120] sm:p-5">
+              <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg bg-violet-600 text-white">
+                <Code2 size={18} />
               </div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{loading ? '—' : projects.length}</p>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Projetos no portfólio</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
+                {loading ? '—' : projects.length}
+              </p>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{t.home.statsProjects}</p>
             </div>
-            <div className="border-b border-slate-200 p-4 dark:border-slate-800 sm:p-6">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
-                <Braces size={19} />
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1120] sm:p-5">
+              <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+                <Braces size={18} />
               </div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{loading ? '—' : technologies.length}</p>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Tecnologias no perfil</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
+                {loading ? '—' : technologies.length}
+              </p>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{t.home.statsStack}</p>
             </div>
-            <div className="border-r border-slate-200 p-4 dark:border-slate-800 sm:p-6">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
-                <GraduationCap size={19} />
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1120] sm:p-5">
+              <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+                <Layers size={18} />
               </div>
-              <p className="line-clamp-2 text-sm font-semibold text-slate-900 dark:text-white">{profile?.course || 'Não informado'}</p>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Formação</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">{t.home.statsSpecialtyValue}</p>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{t.home.statsSpecialtyLabel}</p>
             </div>
-            <div className="p-4 sm:p-6">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
-                <CalendarDays size={19} />
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0b1120] sm:p-5">
+              <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+                <GraduationCap size={18} />
               </div>
-              <p className="line-clamp-2 text-sm font-semibold text-slate-900 dark:text-white">{profile?.semester || 'Não informado'}</p>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Período acadêmico</p>
+              <p className="line-clamp-2 text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                {courseText}
+              </p>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                {semesterText}
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="skills" className="mx-auto scroll-mt-24 max-w-7xl px-4 py-12 sm:px-10 sm:py-16 lg:px-12 lg:py-20">
-        <div className="mb-9 text-center">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">Minhas skills</p>
-          <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Tecnologias que utilizo</h2>
+      {/* Skills agrupadas por categoria */}
+      <section id="skills" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-10 sm:px-10 sm:py-16 lg:px-12 lg:py-20">
+        <div className="mb-8 max-w-xl sm:mb-10">
+          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">
+            {t.home.skillsEyebrow}
+          </p>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
+            {t.home.skillsTitle}
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            {t.home.skillsSubtitle}
+          </p>
         </div>
-        {technologies.length > 0 ? (
-          <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            {technologies.map((technology, index) => (
-              <div
-                key={`${index}-${technology}`}
-                className="group rounded-lg border border-slate-200 bg-white/80 p-4 transition duration-300 hover:-translate-y-1 hover:border-violet-400/70 hover:shadow-xl hover:shadow-violet-950/10 dark:border-slate-800 dark:bg-[#0b1120]/80 dark:hover:border-violet-500/50"
-              >
-                <div className="mb-4 flex items-center gap-3">
-                  <TechnologyMark technology={technology} compact />
-                  <span className="flex-1 text-sm font-semibold text-slate-700 dark:text-slate-200">{technology}</span>
-                  <span className="font-mono text-[10px] text-slate-400">{String(index + 1).padStart(2, '0')}</span>
+
+        {groupedTechnologies.length > 0 ? (
+          <div className="space-y-8">
+            {groupedTechnologies.map((group) => (
+              <div key={group.title}>
+                <h3 className="mb-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {group.title}
+                </h3>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.items.map((technology) => (
+                    <div
+                      key={`${group.title}-${technology}`}
+                      className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white/85 p-3.5 transition hover:border-violet-400/60 dark:border-slate-800 dark:bg-[#0b1120]/85 dark:hover:border-violet-500/40"
+                    >
+                      <TechnologyMark technology={technology} />
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        {technology}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-                <div className="skill-card__trace" aria-hidden="true" />
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-center text-sm text-slate-500">
-            As tecnologias cadastradas no perfil aparecerão aqui.
+          <p className="text-sm text-slate-500">
+            {t.home.skillsEmpty}
           </p>
         )}
       </section>
 
+      {/* Projetos em destaque */}
       <section className="border-y border-slate-200 bg-slate-100/80 dark:border-slate-800/80 dark:bg-[#080e1d]/80">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-10 sm:py-16 lg:px-12 lg:py-20">
-          <div className="mb-10 text-center">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">Projetos em destaque</p>
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Trabalhos recentes</h2>
-            <div className="mx-auto mt-4 h-0.5 w-16 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500" />
+        <div className="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-16 lg:px-12 lg:py-20">
+          <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">
+                {t.home.projectsEyebrow}
+              </p>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
+                {t.home.projectsTitle}
+              </h2>
+            </div>
             <button
               onClick={() => setActiveTab('projects')}
-              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-violet-700 transition hover:text-violet-600 dark:text-violet-300 dark:hover:text-violet-200"
+              className="inline-flex items-center gap-2 self-start text-sm font-semibold text-violet-700 transition hover:text-violet-600 dark:text-violet-300 dark:hover:text-violet-200 sm:self-auto"
             >
-              Ver todos os projetos <ArrowRight size={16} />
+              {t.home.viewAllProjects} <ArrowRight size={16} />
             </button>
           </div>
 
@@ -341,37 +424,53 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
             </div>
           ) : (
             <div className="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center dark:border-slate-800 dark:bg-[#0b1120] sm:px-6 sm:py-12">
-              <p className="text-sm text-slate-600 dark:text-slate-400">Os projetos cadastrados aparecerão aqui.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">{t.home.projectsEmpty}</p>
             </div>
           )}
         </div>
       </section>
 
+      {/* Contato CTA */}
       <section className="border-t border-slate-200 bg-white/70 dark:border-slate-800 dark:bg-[#080e1d]/70">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:gap-8 sm:px-10 sm:py-14 md:grid-cols-[1.1fr_1fr_0.7fr] lg:px-12 lg:py-16">
-          <div>
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">Vamos trabalhar juntos</p>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Tem um projeto em mente?</h2>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">Estou aberto a conversar sobre ideias, projetos e novas oportunidades.</p>
-            <button
-              onClick={() => setActiveTab('contact')}
-              className="mt-5 inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-violet-600 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/20 transition hover:-translate-y-0.5"
-            >
-              Fale comigo <ArrowRight size={16} />
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 sm:gap-8 sm:px-10 sm:py-14 md:grid-cols-[1.1fr_1fr_0.7fr] lg:px-12 lg:py-16">
+          <div className="min-w-0">
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">
+              {t.home.ctaEyebrow}
+            </p>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
+              {t.home.ctaTitle}
+            </h2>
+            <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
+              {t.home.ctaText}
+            </p>
+            <button onClick={() => setActiveTab('contact')} className="btn-primary mt-5">
+              {t.home.ctaButton} <ArrowRight size={16} />
             </button>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0b1120]">
-            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-violet-700 dark:text-violet-300">Contato</p>
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0b1120] sm:p-5">
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-violet-700 dark:text-violet-300">
+              {t.home.directContact}
+            </p>
             {profile?.email ? (
-              <a href={`mailto:${profile.email}`} className="flex items-center gap-3 text-sm text-slate-700 transition hover:text-violet-700 dark:text-slate-300 dark:hover:text-violet-300">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300"><Mail size={16} /></span>
-                <span className="truncate">{profile.email}</span>
+              <a
+                href={`mailto:${profile.email}`}
+                className="flex min-w-0 items-center gap-3 text-sm text-slate-700 transition hover:text-violet-700 dark:text-slate-300 dark:hover:text-violet-300"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300 sm:h-9 sm:w-9">
+                  <Mail size={16} />
+                </span>
+                <span className="min-w-0 truncate">{profile.email}</span>
               </a>
             ) : (
-              <button onClick={() => setActiveTab('contact')} className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300"><Mail size={16} /></span>
-                Envie uma mensagem pelo formulário
+              <button
+                onClick={() => setActiveTab('contact')}
+                className="flex items-center gap-3 text-left text-sm text-slate-600 dark:text-slate-300"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300 sm:h-9 sm:w-9">
+                  <Mail size={16} />
+                </span>
+                <span>{t.home.sendViaForm}</span>
               </button>
             )}
             {profile?.whatsapp && (
@@ -381,27 +480,43 @@ const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
                 rel="noopener noreferrer"
                 className="mt-3 flex items-center gap-3 text-sm text-slate-700 transition hover:text-violet-700 dark:text-slate-300 dark:hover:text-violet-300"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300"><MessageCircle size={16} /></span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300 sm:h-9 sm:w-9">
+                  <MessageCircle size={16} />
+                </span>
                 WhatsApp
               </a>
             )}
           </div>
 
-          <div>
-            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-violet-700 dark:text-violet-300">Me acompanhe</p>
+          <div className="min-w-0">
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-violet-700 dark:text-violet-300">
+              {t.home.socialLabel}
+            </p>
             <div className="flex items-center gap-2">
               {profile?.github && (
-                <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-300 dark:hover:text-violet-300">
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-300 dark:hover:text-violet-300"
+                >
                   <Github size={18} />
                 </a>
               )}
               {profile?.linkedin && (
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-300 dark:hover:text-violet-300">
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 transition hover:border-violet-400 hover:text-violet-700 dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-300 dark:hover:text-violet-300"
+                >
                   <Linkedin size={18} />
                 </a>
               )}
               {!profile?.github && !profile?.linkedin && (
-                <span className="text-xs text-slate-500">Redes sociais em breve</span>
+                <span className="text-xs text-slate-500">{t.home.socialSoon}</span>
               )}
             </div>
           </div>

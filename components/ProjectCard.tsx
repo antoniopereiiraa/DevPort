@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { ExternalLink, Github, Image as ImageIcon, Info, ArrowRight } from 'lucide-react';
 import { Project } from '../types';
 import { getOptimizedUrl } from '../lib/imageUtils';
+import { getLocalizedText, useLanguage } from '../lib/i18n';
 
 interface ProjectCardProps {
   project: Project;
@@ -11,6 +12,9 @@ interface ProjectCardProps {
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView, displayIndex }) => {
+  const { language, t } = useLanguage();
+  const title = getLocalizedText(project, 'title', language, project.title);
+  const description = getLocalizedText(project, 'description', language, project.description);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [error, setError] = useState(false);
 
@@ -57,7 +61,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView, displayIndex
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-slate-400">
             <ImageIcon size={40} className="mb-2 opacity-30" />
-            <span className="font-mono text-xs opacity-60 uppercase tracking-widest">&lt;Sem_Preview/&gt;</span>
+            <span className="font-mono text-xs opacity-60 uppercase tracking-widest">{t.projectCard.noPreview}</span>
           </div>
         )}
 
@@ -70,7 +74,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView, displayIndex
         {project.featured && (
           <div className={`absolute top-3 z-10 ${displayIndex ? 'right-3' : 'left-3'}`}>
             <span className="rounded-md bg-violet-600 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg">
-              Destaque
+              {t.projectCard.featured}
             </span>
           </div>
         )}
@@ -85,10 +89,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView, displayIndex
       <div className="flex flex-grow flex-col space-y-4 p-5">
         <div className="flex-grow">
           <h3 className="mb-2 line-clamp-1 font-sans text-lg font-semibold text-slate-900 transition-colors group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
-            {project.title}
+            {title}
           </h3>
           <p className="line-clamp-2 h-[40px] text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            {project.description}
+            {description}
           </p>
         </div>
 
@@ -108,19 +112,19 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView, displayIndex
         <div className="mt-auto flex items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
           <button
             onClick={handleOpenDetails}
-            className="flex flex-grow items-center justify-center gap-2 rounded-md border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
+            className="flex flex-grow items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
           >
             <Info size={14} />
-            Detalhes
+            {t.projectCard.caseStudy}
           </button>
 
           {project.live_url && (
             <button
               onClick={handleOpenDemo}
-              className="btn-primary flex-grow !rounded-md !px-3 !py-2.5 !text-xs"
+              className="btn-primary flex-grow !px-3 !py-2.5 !text-xs"
             >
               <ExternalLink size={14} />
-              Demo
+              {t.projectCard.demo}
             </button>
           )}
 
@@ -130,10 +134,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onView, displayIndex
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="rounded-md border border-slate-200 bg-white p-2.5 text-slate-500 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
-              title="GitHub"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2.5 text-slate-500 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
+              title={t.projectCard.githubTitle}
+              aria-label={t.projectCard.githubTitle}
             >
-              <Github size={18} />
+              <Github size={16} />
             </a>
           )}
         </div>

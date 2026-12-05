@@ -41,34 +41,13 @@
     @apply overflow-x-hidden text-slate-900 dark:text-slate-50 transition-colors duration-500;
   }
 
-  /* Bloqueio global de interação com imagens (previne salvar, arrastar, menu de contexto) */
-  img {
-    -webkit-user-drag: none;
-    -khtml-user-drag: none;
-    -moz-user-drag: none;
-    -o-user-drag: none;
-    user-drag: none;
-    -webkit-touch-callout: none; /* iOS Safari - bloqueia popup de salvar imagem */
-    user-select: none;
-    pointer-events: none; /* Faz o clique "atravessar" a imagem, impedindo botão direito de reconhecê-la */
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .blob,
     .animate-float,
     .animate-glow-pulse,
     .text-gradient-animated,
-    .avatar-glow,
-    .tech-particle,
-    .skill-marquee__track,
-    .skill-card__trace::after {
+    .avatar-glow {
       animation: none !important;
-    }
-    .tech-particle {
-      display: none;
-    }
-    .skill-marquee__viewport {
-      overflow-x: auto;
     }
   }
 }
@@ -161,19 +140,19 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full font-bold text-base transition-all duration-300;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-all duration-200;
     background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
     color: white;
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 8px 24px rgba(109, 93, 252, 0.25);
   }
 
   .btn-primary:hover {
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 12px 32px rgba(37, 99, 235, 0.45);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(109, 93, 252, 0.35);
   }
 
   .btn-primary:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
 
   .btn-ghost {
@@ -381,7 +360,7 @@
   }
 
   .mobile-bottom-nav__inner {
-    @apply pointer-events-auto mx-3 mb-2 flex items-stretch justify-between gap-1 rounded-[28px] px-1.5 py-2;
+    @apply pointer-events-auto mx-4 mb-2.5 flex items-stretch justify-between gap-1 rounded-[24px] px-2 py-1.5;
     background: var(--glass-bg);
     backdrop-filter: blur(28px) saturate(180%);
     -webkit-backdrop-filter: blur(28px) saturate(180%);
@@ -421,7 +400,7 @@
   }
 
   .mobile-bottom-nav__icon-wrap {
-    @apply flex h-8 w-12 items-center justify-center rounded-full transition-colors duration-200;
+    @apply flex h-7 w-10 items-center justify-center rounded-full transition-colors duration-200;
   }
 
   .mobile-bottom-nav__item--active .mobile-bottom-nav__icon-wrap {
@@ -507,13 +486,6 @@
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-10px) rotate(10deg); }
 }
-@keyframes skillMarquee {
-  to { transform: translateX(-50%); }
-}
-@keyframes skillTrace {
-  from { transform: translateX(-120%); }
-  to { transform: translateX(420%); }
-}
 
 .animate-fadeIn { animation: fadeIn 0.8s ease-out forwards; }
 .animate-slideUp { opacity: 0; animation: slideUp 0.8s ease-out forwards; }
@@ -524,32 +496,6 @@
 .animate-float-diag { animation: floatDiag 6s ease-in-out infinite; }
 .animate-float-rotate { animation: floatRotate 7s ease-in-out infinite; }
 .animate-glow-pulse { animation: glowPulse 3s ease-in-out infinite; }
-
-.skill-marquee__viewport { overflow: hidden; }
-.skill-marquee__track {
-  display: flex;
-  width: max-content;
-  animation: skillMarquee 32s linear infinite;
-  will-change: transform;
-}
-.skill-marquee:hover .skill-marquee__track { animation-play-state: paused; }
-.skill-card__trace {
-  position: relative;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: rgba(139, 92, 246, 0.14);
-}
-.skill-card__trace::after {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 30%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, transparent, #8b5cf6, #a78bfa, transparent);
-  box-shadow: 0 0 12px rgba(139, 92, 246, 0.65);
-  content: "";
-  animation: skillTrace 3s ease-in-out infinite;
-}
 
 .delay-100 { animation-delay: 100ms; }
 .delay-200 { animation-delay: 200ms; }

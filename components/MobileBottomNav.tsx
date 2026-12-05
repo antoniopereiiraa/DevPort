@@ -1,23 +1,24 @@
-
 import React from 'react';
-import { Home, User, FolderKanban, Award, Mail } from 'lucide-react';
+import { Award, FolderKanban, Home, Mail, User } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface MobileBottomNavProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
 }
 
-const NAV_ITEMS: { id: string; label: string; shortLabel: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'Início', shortLabel: 'Início', icon: Home },
-  { id: 'about', label: 'Sobre', shortLabel: 'Sobre', icon: User },
-  { id: 'projects', label: 'Projetos', shortLabel: 'Projetos', icon: FolderKanban },
-  { id: 'certificates', label: 'Certificados', shortLabel: 'Cert.', icon: Award },
-  { id: 'contact', label: 'Contato', shortLabel: 'Contato', icon: Mail },
-];
-
 const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, setActiveTab }) => {
+  const { t } = useLanguage();
   const resolvedActive = activeTab === 'project-details' ? 'projects' : activeTab;
+
+  const navItems: { id: string; label: string; shortLabel: string; icon: LucideIcon }[] = [
+    { id: 'home', label: t.nav.home, shortLabel: t.nav.home, icon: Home },
+    { id: 'about', label: t.nav.about, shortLabel: t.nav.about, icon: User },
+    { id: 'projects', label: t.nav.projects, shortLabel: t.nav.projects, icon: FolderKanban },
+    { id: 'certificates', label: t.nav.certificates, shortLabel: t.nav.certificatesShort, icon: Award },
+    { id: 'contact', label: t.nav.contact, shortLabel: t.nav.contact, icon: Mail },
+  ];
 
   const handleNavClick = (id: string) => {
     setActiveTab(id);
@@ -25,12 +26,9 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, setActiveT
   };
 
   return (
-    <nav
-      className="mobile-bottom-nav md:hidden"
-      aria-label="Navegação principal"
-    >
+    <nav className="mobile-bottom-nav md:hidden" aria-label={t.nav.mainNav}>
       <div className="mobile-bottom-nav__inner">
-        {NAV_ITEMS.map(({ id, label, shortLabel, icon: Icon }) => {
+        {navItems.map(({ id, label, shortLabel, icon: Icon }) => {
           const isActive = resolvedActive === id;
           return (
             <button
@@ -43,11 +41,9 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, setActiveT
               className={`mobile-bottom-nav__item ${isActive ? 'mobile-bottom-nav__item--active' : ''}`}
             >
               <span className="mobile-bottom-nav__icon-wrap">
-                <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+                <Icon size={18} strokeWidth={isActive ? 2.4 : 2} />
               </span>
-              <span className="mobile-bottom-nav__label">
-                {shortLabel}
-              </span>
+              <span className="mobile-bottom-nav__label">{shortLabel}</span>
             </button>
           );
         })}
